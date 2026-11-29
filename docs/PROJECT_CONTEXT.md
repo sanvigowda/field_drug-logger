@@ -1,0 +1,185 @@
+# Field Drug-Testing Logger — Project Context
+
+_Last updated: 2026-11-29. Single source of truth for what this project is, what's decided, and what's still open._
+
+---
+
+## 1. What this project is
+
+A **mobile-first web app** that makes field colour-test drug kits **objective and verifiable**.
+
+**Problem.** Field kits work by colour change. An officer judges the colour by eye. That's subjective: people see colours differently and lighting changes them. There's also no digital proof of who ran the test, where, or when. Paper records are hard to keep and search.
+
+**Solution.** The officer photographs the used test kit next to a printed **reference colour card**. The system:
+1. detects the card and **calibrates** the image colours against it,
+2. **classifies** the result as `POSITIVE` / `NEGATIVE` / `INCONCLUSIVE`,
+3. records server time, GPS and operator identity,
+4. stores a **SHA-256 hash** of the original photo,
+5. saves a **digitally signed, hash-chained, append-only** record that can't be silently altered,
+6. makes every record **searchable** and **verifiable**.
+
+**Who / why:** College project, built by one person (Sanvi). **The main learning goal is deploying it to a real live HTTPS server**, not just getting it running on localhost. Sanvi wants to understand each part, not just generate code.
+
+**Scope limit:** Prototype only, not forensically certified. A lab test is still the legal standard.
+
+**Deadline:** ~2026-12-06 (one week from 2026-11-29). **Full scope, no cuts.**
+
+---
+
+## 2. Must-demonstrate features
+
+- [ ] User authentication and operator identification
+- [ ] Camera-based image capture
+- [ ] Reference colour card detection and calibration
+- [ ] Automated result classification
+- [ ] Timestamp and GPS capture
+- [ ] SHA-256 hash of the original image
+- [ ] Digitally signed, tamper-evident records
+- [ ] Searchable test history
+
+---
+
+## 3. Tech stack & environment
+
+| Layer | Choice | Notes |
+|---|---|---|
+| Frontend | React + CSS (Vite), **JavaScript** | Mobile-first |
+| Backend | Java Spring Boot 4.0, **Maven (via `mvnw` wrapper)** | System of record |
+| Image processing | Python + OpenCV + FastAPI, **venv** locally | Stateless, internal only. Python 3.12 in Docker |
+| Database | PostgreSQL + Flyway, **runs in Docker locally** | Never exposed publicly |
+| Deployment | Docker, Docker Compose, Caddy (auto HTTPS) | Done after the local build works |
+| Tools | VS Code, DBeaver, Postman, Git/GitHub | |
+
+**Developer machine (checked 2026-11-29):**
+- OS: Windows 11 Home, 16 GB RAM
+- Java: OpenJDK 25.0.5 LTS (Temurin)
+- Python: 3.14.10
+- Node: 24.15, npm 11.12
+- Docker Desktop + WSL2: **installed and working** (took two restarts to finish enabling Virtual Machine Platform)
+- Maven: not installed globally (not needed, the project uses `mvnw`)
+
+**Repo:** https://github.com/sanvigowda/field_drug-logger, local clone at `C:\dev\field_drug-logger` (moved out of OneDrive to avoid sync locking build folders)
+
+---
+
+## 4. Decisions made
+
+1. **A real web app, not localhost-only.** Camera and GPS need HTTPS, so production needs a domain and a TLS certificate (Caddy).
+2. **Build locally first, then deploy live.** Deployment is the part to understand in depth. Server choice comes later.
+3. **Spring Boot is the system of record.** The Python CV service is stateless and internal only. The database is never public.
+4. **The server timestamp is authoritative.** The device timestamp is stored but not trusted.
+5. **Operator identity comes from the login (JWT),** never from a form field.
+6. **Records are append-only, hash-chained and signed.** A verify endpoint detects tampering.
+7. **INCONCLUSIVE is a valid outcome.** The system never forces a guess.
+8. **Chemistry is configurable** through versioned "test profiles". A dummy colour card is used until real kit data exists.
+9. **Roles:** `OPERATOR`, `SUPERVISOR`, `ADMIN`. No more needed.
+10. **Profile versioning:** every record stores `profile_id + profile_version + profile_hash`, so old results stay reproducible.
+11. **Photos are stored in Postgres** (`test_images` table, `bytea`). One backup covers everything.
+12. **Mistakes are fixed with correction records** (`amends_record_id`), never by editing.
+13. **`record_id` is a UUID**; chain order uses a sequential `seq` with a UNIQUE constraint.
+14. **The first ADMIN password comes from `.env`** on first startup. No default credentials in Git.
+15. **Append-only is enforced in 3 layers:** app code, DB grants (INSERT/SELECT only), DB trigger.
+16. **Commits:** Claude commits after each piece, and Sanvi reviews and pushes.
+17. **Hosting (Step 8):** DuckDNS for the domain. Server: Azure for Students or Oracle Always Free, with a ~$5 VPS as the fallback.
+
+---
+
+## 5. Test kits in scope
+
+All 15 profiles are stored in the database. Each has an `enabled` flag and ships with `verified=false`.
+NCB doesn't publish exact reagents for NDDK/PCDK/KDK, so profiles are modelled on standard UNODC/NIJ colour tests.
+
+### Phase 1 (enabled)
+| Profile ID | Test | Target | Why it's in phase 1 |
+|---|---|---|---|
+| NDDK-CAN-FBB | Fast Blue BB | Cannabis (ganja/charas) | Most-seized drug in India; one clear colour |
+| NDDK-OPI-MARQ | Marquis | Opiates / amphetamines / MDMA | Broad screen; very distinct colours |
+| NDDK-HER-MECKE | Mecke | Heroin / "brown sugar" | Key opiate; confirms Marquis |
+| NDDK-METH-SIMON | Simon's | Methamphetamine | Separates meth from amphetamine |
+| NDDK-COC-COSCN | Cobalt thiocyanate | Cocaine | Distinct blue; classic test |
+| UDS-MULTI | Urine multi-panel card | Multiple drugs | Tests the second CV mode (C/T line reading) |
+
+### Phase 2 (enabled once core works)
+KDK-KET (ketamine), NDDK-CAN-DL (Duquenois-Levine, a two-layer read), NDDK-OPM-FE (opium / ferric chloride), NDDK-BARB-DK (barbiturates), PCDK-EPH-CHEN (ephedrine precursor).
+
+### Deferred (stored, `enabled=false`)
+- NDDK-LSD-EHR, PCDK-AA-HYDROX: colour data not verified from a primary source
+- OFT-SOTOXA, RAMAN-HANDHELD: instrument readouts (photo + manually entered result), no colour classification
+
+---
+
+## 6. Data captured per test
+
+- **Server-assigned:** record_id, seq, server_timestamp, operator_id (from JWT)
+- **Operator-entered:** profile_id, kit_batch_no, kit_expiry_date, case_ref (FIR / seizure memo / panchnama), sample_id (seal mark), sample_matrix, t_reagent_added (a button that starts the read timer)
+- **Device-captured:** photo bytes, capture_timestamp, GPS lat/lng/accuracy, device_info
+- **Derived:** sha256_original_image, calibrated ROI Lab, ΔE to each outcome, result, confidence, reason_code, prev_hash, record_hash, signature, key_id
+
+---
+
+## 7. CV service contract (Spring Boot → Python, internal)
+
+**Request**
+```json
+{ "profile": { }, "image_b64": "...", "elapsed_s": 42,
+  "roi_hint": {"x":0.4,"y":0.5,"w":0.1,"h":0.1} }
+```
+**Response**
+```json
+{ "card_detected": true, "calibration_residual_dE": 2.1,
+  "roi_lab": [38.2, 45.1, -12.0],
+  "distances": [{"result":"POSITIVE","class":"OPIATE","dE":6.3},{"result":"NEGATIVE","dE":71.0}],
+  "result": "POSITIVE", "class": "OPIATE", "confidence": 0.82, "reason_code": null }
+```
+`reason_code` ∈ `TIMING | CALIBRATION | NO_CLEAR_MATCH | INVALID_CONTROL | null`.
+For UDS-MULTI the response returns `panels: [{drug, c_contrast, t_ratio, result}]`.
+
+### Classification rules
+1. Photo taken outside the read window → INCONCLUSIVE (TIMING)
+2. Card not found, or calibration residual > 6 ΔE → INCONCLUSIVE (CALIBRATION)
+3. Nearest outcome ΔE2000 ≤ 15 **and** gap to second-nearest ≥ 5 → that outcome
+4. Otherwise → INCONCLUSIVE (NO_CLEAR_MATCH)
+5. Strips: no C line → INVALID; C+T → NEGATIVE; C only → POSITIVE; faint T (ratio 0.05–0.10) → INCONCLUSIVE
+
+---
+
+## 8. Build plan & status
+
+| Step | What | Status |
+|---|---|---|
+| 0 | Foundation: monorepo, skeleton apps, env config, README | **Next** |
+| 1 | Database: tables, Flyway migrations, append-only rules, seed data | Explained, decisions made |
+| 2 | Login & operator identity: Spring Security, JWT, BCrypt, roles | Not started |
+| 3 | Test profiles: seed JSON, versioning, admin API | Not started |
+| 4 | Reference colour card: printable ArUco markers + colour patches | Not started |
+| 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | Not started |
+| 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | Not started |
+| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | Not started |
+| 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | Later (**key learning goal**) |
+| 9 | Testing & handover: unit tests, Postman collection, demo data, docs | Not started |
+
+How we work: before building each step, go through it together and answer that step's questions. Each step gets a `docs/step-N.md` (what was built, why, how to test it).
+
+**Repo layout**
+```
+backend/  cv-service/  frontend/  db/  deploy/  docs/  .env.example  README.md
+```
+
+---
+
+## 9. Open questions
+
+- [ ] Server provider (decide at Step 8)
+- [ ] Reference colour card design (Step 4)
+- [ ] Real kit data: colour charts, read-time windows from the leaflets, sample photos (positive, negative, blank). Needed before results mean anything.
+- [ ] What's due: live demo / report / viva?
+
+---
+
+## 10. Before go-live (from the spec)
+- Photograph real kits with positive controls, blanks and each batch, in 3 lighting conditions, with at least 10 shots per outcome. Replace placeholder `ref_hex` values with measured Lab means and spread, then tune thresholds.
+- Copy read times from the kit leaflets.
+- Fill in PCDK-AA-HYDROX and NDDK-LSD-EHR from their leaflets.
+
+## Sources (from the spec)
+NIJ-STD-0605.00 / 0604.01 colour tables; UNODC Bulletins (1969, 1974, 1975); FDA 510(k) K232228, K142800, K153050, K243365; Abbott SoToxa product page; PMC7938318; NCB Annual Report 2023 §2.3.
