@@ -1,0 +1,7 @@
+# Runtime dependencies, exact versions pinned so the laptop and Docker
+# (python:3.14-slim) install the same thing. See PROJECT_CONTEXT decision 18.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+# "headless" = OpenCV without GUI windows. Right for a server, and a smaller image.
+opencv-python-headless==5.1.0.95
+numpy==2.5.5

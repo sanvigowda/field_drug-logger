@@ -1,0 +1,22 @@
+# Secrets: real config lives only on each machine
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Java builds are covered by backend/.gitignore (target/)
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

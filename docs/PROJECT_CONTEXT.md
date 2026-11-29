@@ -45,8 +45,8 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 |---|---|---|
 | Frontend | React + CSS (Vite), **JavaScript** | Mobile-first |
 | Backend | Java Spring Boot 4.0, **Maven (via `mvnw` wrapper)** | System of record |
-| Image processing | Python + OpenCV + FastAPI, **venv** locally | Stateless, internal only. Python 3.12 in Docker |
-| Database | PostgreSQL + Flyway, **runs in Docker locally** | Never exposed publicly |
+| Image processing | Python + OpenCV + FastAPI, **venv** locally | Stateless, internal only. **Python 3.14 locally and in Docker** (`python:3.14-slim`), exact versions pinned in `requirements.txt` |
+| Database | PostgreSQL 17 + Flyway, **runs in Docker locally** | Never exposed publicly |
 | Deployment | Docker, Docker Compose, Caddy (auto HTTPS) | Done after the local build works |
 | Tools | VS Code, DBeaver, Postman, Git/GitHub | |
 
@@ -81,6 +81,7 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 15. **Append-only is enforced in 3 layers:** app code, DB grants (INSERT/SELECT only), DB trigger.
 16. **Commits:** Claude commits after each piece, and Sanvi reviews and pushes.
 17. **Hosting (Step 8):** DuckDNS for the domain. Server: Azure for Students or Oracle Always Free, with a ~$5 VPS as the fallback.
+18. **Same Python everywhere (2026-11-29):** the CV service uses Python 3.14 on the laptop and in Docker, with exact versions pinned in `requirements.txt`. This replaces the earlier 3.12-in-Docker plan, so dev and production can't drift apart.
 
 ---
 
@@ -147,8 +148,8 @@ For UDS-MULTI the response returns `panels: [{drug, c_contrast, t_ratio, result}
 
 | Step | What | Status |
 |---|---|---|
-| 0 | Foundation: monorepo, skeleton apps, env config, README | **Next** |
-| 1 | Database: tables, Flyway migrations, append-only rules, seed data | Explained, decisions made |
+| 0 | Foundation: monorepo, skeleton apps, env config, README | **Done 2026-11-29** ([step-0.md](step-0.md)) |
+| 1 | Database: tables, Flyway migrations, append-only rules, seed data | **Next**: explained, decisions made |
 | 2 | Login & operator identity: Spring Security, JWT, BCrypt, roles | Not started |
 | 3 | Test profiles: seed JSON, versioning, admin API | Not started |
 | 4 | Reference colour card: printable ArUco markers + colour patches | Not started |
