@@ -78,6 +78,9 @@ Your data stays in the named volume. Adding `-v` deletes it.
 
 ## Tests
 
+Backend tests need Docker running: they start a temporary Postgres 17
+container (Testcontainers) and never touch your dev database.
+
 ```powershell
 cd backend; .\mvnw.cmd test
 cd cv-service; .\.venv\Scripts\python.exe -m pytest

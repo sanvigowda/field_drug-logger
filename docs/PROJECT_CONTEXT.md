@@ -82,6 +82,10 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 16. **Commits:** Claude commits after each piece, and Sanvi reviews and pushes.
 17. **Hosting (Step 8):** DuckDNS for the domain. Server: Azure for Students or Oracle Always Free, with a ~$5 VPS as the fallback.
 18. **Same Python everywhere (2026-11-29):** the CV service uses Python 3.14 on the laptop and in Docker, with exact versions pinned in `requirements.txt`. This replaces the earlier 3.12-in-Docker plan, so dev and production can't drift apart.
+19. **Data access is plain JDBC, not JPA (2026-11-30).** Every SQL statement is visible, which suits an append-only, hash-chained design.
+20. **Two DB logins (2026-11-30):** `fdl_owner` runs Flyway only. `fdl_app` runs the app (SELECT/INSERT, plus a few column UPDATEs on users/profiles). Flyway creates `fdl_app` from `.env`.
+21. **The backend runs in UTC (2026-11-30).** The DB stores UTC and the frontend shows IST. This also avoids Windows' legacy "Asia/Calcutta" zone name, which Postgres 17 rejects.
+22. **The database computes and checks hashes itself (2026-11-30):** `profile_hash` comes from a trigger; image bytes are re-hashed by a CHECK constraint and must match the record.
 
 ---
 
@@ -149,8 +153,8 @@ For UDS-MULTI the response returns `panels: [{drug, c_contrast, t_ratio, result}
 | Step | What | Status |
 |---|---|---|
 | 0 | Foundation: monorepo, skeleton apps, env config, README | **Done 2026-11-29** ([step-0.md](step-0.md)) |
-| 1 | Database: tables, Flyway migrations, append-only rules, seed data | **Next**: explained, decisions made |
-| 2 | Login & operator identity: Spring Security, JWT, BCrypt, roles | Not started |
+| 1 | Database: tables, Flyway migrations, append-only rules, seed data | **Done 2026-11-30** ([step-1.md](step-1.md)) |
+| 2 | Login & operator identity: Spring Security, JWT, BCrypt, roles | **Next** |
 | 3 | Test profiles: seed JSON, versioning, admin API | Not started |
 | 4 | Reference colour card: printable ArUco markers + colour patches | Not started |
 | 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | Not started |
