@@ -34,6 +34,9 @@ What each build step added: `docs/step-N.md`.
 ```powershell
 # 1. Config: copy the example and put real passwords in .env (never committed)
 copy .env.example .env
+#    Then set JWT_SECRET to a random value (the backend won't start without it):
+#    python -c "import secrets; print(secrets.token_urlsafe(48))"
+#    and set ADMIN_PASSWORD (12+ characters) for the first admin login.
 
 # 2. Python environment for the CV service
 cd cv-service

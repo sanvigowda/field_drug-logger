@@ -1,6 +1,7 @@
 package com.fielddruglogger;
 
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -17,10 +18,18 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * automatically afterwards.
  */
 @SpringBootTest
+// On the base class (not per test class) so every test shares ONE app context:
+// Spring reuses a context only when the configuration is identical.
+@AutoConfigureMockMvc
 public abstract class DatabaseTestBase {
 
     protected static final String APP_USER = "fdl_app";
     private static final String APP_PASSWORD = "testAppPassword123";
+
+    /** Test-only values; the real ones come from .env. */
+    protected static final String JWT_SECRET = "test-jwt-secret-that-is-at-least-32-bytes-long";
+    protected static final String ADMIN_USERNAME = "admin";
+    protected static final String ADMIN_PASSWORD = "test-admin-password-123";
 
     // Testcontainers' default user is a superuser, which plays the OWNER role.
     protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17");
@@ -37,6 +46,11 @@ public abstract class DatabaseTestBase {
         registry.add("POSTGRES_PASSWORD", POSTGRES::getPassword);
         registry.add("DB_APP_USER", () -> APP_USER);
         registry.add("DB_APP_PASSWORD", () -> APP_PASSWORD);
+        registry.add("JWT_SECRET", () -> JWT_SECRET);
+        registry.add("ADMIN_USERNAME", () -> ADMIN_USERNAME);
+        registry.add("ADMIN_PASSWORD", () -> ADMIN_PASSWORD);
+        // Cheapest BCrypt cost, so the many logins in tests stay fast.
+        registry.add("app.security.bcrypt-strength", () -> "4");
     }
 
     /** A connection as the OWNER, to prove the triggers stop even privileged users. */
