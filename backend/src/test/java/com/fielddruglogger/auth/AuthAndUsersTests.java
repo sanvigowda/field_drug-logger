@@ -2,7 +2,6 @@ package com.fielddruglogger.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -24,10 +23,9 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.fielddruglogger.DatabaseTestBase;
+import com.fielddruglogger.ApiTestBase;
 import com.fielddruglogger.security.TokenService;
 import com.jayway.jsonpath.JsonPath;
 
@@ -36,56 +34,13 @@ import com.jayway.jsonpath.JsonPath;
  *
  * Users can't be deleted, so every test creates its own fresh usernames.
  */
-class AuthAndUsersTests extends DatabaseTestBase {
-
-    private static final String PASSWORD = "operator-password-1";
-
-    @Autowired
-    private MockMvc mvc;
+class AuthAndUsersTests extends ApiTestBase {
 
     @Autowired
     private JdbcTemplate appJdbc;
 
-    // ------------------------------------------------------------- helpers
-
-    private static String uniqueName(String prefix) {
-        return prefix + UUID.randomUUID().toString().substring(0, 8);
-    }
-
-    private ResultActions login(String username, String password) throws Exception {
-        return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password)));
-    }
-
-    private String tokenFor(String username, String password) throws Exception {
-        String body = login(username, password).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.token");
-    }
-
-    private String adminToken() throws Exception {
-        return tokenFor(ADMIN_USERNAME, ADMIN_PASSWORD);
-    }
-
-    /** Admin creates a user; returns its id. */
-    private String createUser(String username, String role) throws Exception {
-        String body = mvc.perform(post("/api/users").header("Authorization", "Bearer " + adminToken())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"username":"%s","fullName":"Test %s","password":"%s","role":"%s"}
-                                """.formatted(username, role, PASSWORD, role)))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.id");
-    }
-
     private ResultActions adminPatch(String userId, String json) throws Exception {
-        return mvc.perform(patch("/api/users/" + userId).header("Authorization", "Bearer " + adminToken())
-                .contentType(MediaType.APPLICATION_JSON).content(json));
-    }
-
-    private ResultActions getWithToken(String url, String token) throws Exception {
-        return mvc.perform(get(url).header("Authorization", "Bearer " + token));
+        return patchJson("/api/users/" + userId, adminToken(), json);
     }
 
     /** Builds a token like the real one, but with a chosen key and times. */

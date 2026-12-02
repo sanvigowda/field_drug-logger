@@ -63,6 +63,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/health", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        // Profiles: everyone logged in may read; only admins change them.
+                        .requestMatchers(HttpMethod.POST, "/api/profiles/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/profiles/**").hasRole("ADMIN")
                         // Spring's internal error page, so error replies aren't turned into 401s.
                         .requestMatchers("/error").permitAll()
                         // Everything else: any logged-in, enabled user.

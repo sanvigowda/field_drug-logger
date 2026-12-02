@@ -90,6 +90,10 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 24. **Every request re-reads the user from the DB (2026-12-02):** disabling an account or changing a role applies immediately, even to tokens already issued. The `role` inside the token is only for display.
 25. **Operators see only their own records; supervisors and admins see all (2026-12-02).** Enforced in Step 6.
 26. **Login throttle (2026-12-02):** 5 wrong passwords for one username within 5 minutes blocks it until the oldest failure is 5 minutes old (HTTP 429). Kept in memory.
+27. **Profiles: one enabled version at a time (2026-12-02).** Operators get the enabled version. New versions start as disabled drafts; enabling one switches the others off (the V6 unique index enforces it). Rollback = enable the old version.
+28. **Profile definitions are checked per mode** before they're published or enabled. Incomplete seeds (LSD, hydroxamic acid) can't be enabled.
+29. **Admins can add brand-new kits** (new profile IDs) through the API, not only new versions.
+30. **A placeholder definition can't be marked verified.** Verified needs a new version with measured data.
 
 ---
 
@@ -159,8 +163,8 @@ For UDS-MULTI the response returns `panels: [{drug, c_contrast, t_ratio, result}
 | 0 | Foundation: monorepo, skeleton apps, env config, README | **Done 2026-11-29** ([step-0.md](step-0.md)) |
 | 1 | Database: tables, Flyway migrations, append-only rules, seed data | **Done 2026-11-30** ([step-1.md](step-1.md)) |
 | 2 | Login & operator identity: Spring Security, JWT, BCrypt, roles | **Done 2026-12-02** ([step-2.md](step-2.md)) |
-| 3 | Test profiles: seed JSON, versioning, admin API | **Next** |
-| 4 | Reference colour card: printable ArUco markers + colour patches | Not started |
+| 3 | Test profiles: seed JSON, versioning, admin API | **Done 2026-12-02** ([step-3.md](step-3.md)) |
+| 4 | Reference colour card: printable ArUco markers + colour patches | **Next** |
 | 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | Not started |
 | 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | Not started |
 | 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | Not started |
