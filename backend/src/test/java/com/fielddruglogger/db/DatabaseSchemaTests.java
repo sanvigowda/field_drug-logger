@@ -58,17 +58,30 @@ class DatabaseSchemaTests extends DatabaseTestBase {
 
     // ------------------------------------------------------------ seed data
 
+    /** The 15 real kit profiles only: not the DEMO- ones (V7), nor TEST- ones other tests create. */
+    private static final String REAL_KITS =
+            "version = 1 AND profile_id NOT LIKE 'DEMO-%' AND profile_id NOT LIKE 'TEST-%'";
+
     @Test
     void seedsFifteenProfilesWithSixEnabledAndNoneVerified() {
-        assertThat(count("SELECT count(*) FROM test_profiles WHERE version = 1")).isEqualTo(15);
-        assertThat(count("SELECT count(*) FROM test_profiles WHERE version = 1 AND enabled")).isEqualTo(6);
-        assertThat(count("SELECT count(*) FROM test_profiles WHERE version = 1 AND verified")).isZero();
+        assertThat(count("SELECT count(*) FROM test_profiles WHERE " + REAL_KITS)).isEqualTo(15);
+        assertThat(count("SELECT count(*) FROM test_profiles WHERE " + REAL_KITS + " AND enabled")).isEqualTo(6);
+        assertThat(count("SELECT count(*) FROM test_profiles WHERE " + REAL_KITS + " AND verified")).isZero();
 
         List<String> phase1 = appJdbc.queryForList(
-                "SELECT profile_id FROM test_profiles WHERE enabled ORDER BY profile_id", String.class);
+                "SELECT profile_id FROM test_profiles WHERE " + REAL_KITS + " AND enabled ORDER BY profile_id",
+                String.class);
         assertThat(phase1).containsExactly(
                 "NDDK-CAN-FBB", "NDDK-COC-COSCN", "NDDK-HER-MECKE",
                 "NDDK-METH-SIMON", "NDDK-OPI-MARQ", "UDS-MULTI");
+    }
+
+    @Test
+    void demoProfilesExistEnabledAndClearlyMarked() {
+        List<String> demos = appJdbc.queryForList(
+                "SELECT profile_id FROM test_profiles WHERE profile_id LIKE 'DEMO-%' AND enabled"
+                        + " AND (definition->>'demo')::boolean ORDER BY profile_id", String.class);
+        assertThat(demos).containsExactly("DEMO-COLOUR", "DEMO-STRIP");
     }
 
     @Test

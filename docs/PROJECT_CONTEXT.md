@@ -1,6 +1,6 @@
 # Field Drug-Testing Logger — Project Context
 
-_Last updated: 2026-12-02. Single source of truth for what this project is, what's decided, and what's still open._
+_Last updated: 2026-12-06. Single source of truth for what this project is, what's decided, and what's still open._
 
 ---
 
@@ -22,7 +22,7 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 
 **Scope limit:** Prototype only, not forensically certified. A lab test is still the legal standard.
 
-**Deadline:** ~2026-12-06 (one week from 2026-11-29). **Full scope, no cuts.**
+**Deadline:** ~2026-12-12 (moved on 2026-12-06). **Full scope, no cuts.**
 
 ---
 
@@ -30,8 +30,8 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 
 - [x] User authentication and operator identification (backend; login screen in Step 7)
 - [ ] Camera-based image capture
-- [ ] Reference colour card detection and calibration
-- [ ] Automated result classification
+- [x] Reference colour card detection and calibration (CV service; wired in Step 6)
+- [x] Automated result classification (CV service; wired in Step 6)
 - [ ] Timestamp and GPS capture
 - [ ] SHA-256 hash of the original image
 - [ ] Digitally signed, tamper-evident records
@@ -94,6 +94,11 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 28. **Profile definitions are checked per mode** before they're published or enabled. Incomplete seeds (LSD, hydroxamic acid) can't be enabled.
 29. **Admins can add brand-new kits** (new profile IDs) through the API, not only new versions.
 30. **A placeholder definition can't be marked verified.** Verified needs a new version with measured data.
+31. **Reference card FDL-CARD-1 (2026-12-06):** 150x100 mm, 4 ArUco markers (4x4_50, IDs 0-3, any 3 suffice), 24 patches (6 neutrals + 18 near kit colours), a sample zone whose centre is the default read area. Layout lives in one JSON file used by both the print generator and the detector. Colours are corrected into "card space" (the designed colours).
+32. **Read area:** the sample zone centre by default; the operator can mark a rectangle on the photo instead (required for strips).
+33. **Colour correction:** a 3x3 matrix in linear RGB, fitted by least squares on the 24 patches. Residual = mean dE2000 of the corrected patches.
+34. **CIEDE2000 is written by hand** (numpy) and checked against the 34 Sharma et al. (2005) test pairs. No colour library.
+35. **Demo without real kits:** the card and demo samples (3 swatches, 2 printed strips) are printed on one A4 sheet; DEMO-COLOUR and DEMO-STRIP profiles (V7, `"demo": true`) match them. The UI must label their results DEMO.
 
 ---
 
@@ -145,7 +150,8 @@ KDK-KET (ketamine), NDDK-CAN-DL (Duquenois-Levine, a two-layer read), NDDK-OPM-F
   "result": "POSITIVE", "class": "OPIATE", "confidence": 0.82, "reason_code": null }
 ```
 `reason_code` ∈ `TIMING | CALIBRATION | NO_CLEAR_MATCH | INVALID_CONTROL | null`.
-For UDS-MULTI the response returns `panels: [{drug, c_contrast, t_ratio, result}]`.
+For STRIP profiles the response returns `panels: [{drug, c_contrast, t_ratio, result}]`.
+The full request/response as built (with `card_id`, `correction_matrix`, `roi_mm`, `corrected_hex`, ...) is in [step-5.md](step-5.md).
 
 ### Classification rules
 1. Photo taken outside the read window → INCONCLUSIVE (TIMING)
@@ -164,9 +170,9 @@ For UDS-MULTI the response returns `panels: [{drug, c_contrast, t_ratio, result}
 | 1 | Database: tables, Flyway migrations, append-only rules, seed data | **Done 2026-11-30** ([step-1.md](step-1.md)) |
 | 2 | Login & operator identity: Spring Security, JWT, BCrypt, roles | **Done 2026-12-02** ([step-2.md](step-2.md)) |
 | 3 | Test profiles: seed JSON, versioning, admin API | **Done 2026-12-02** ([step-3.md](step-3.md)) |
-| 4 | Reference colour card: printable ArUco markers + colour patches | **Next** |
-| 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | Not started |
-| 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | Not started |
+| 4 | Reference colour card: printable ArUco markers + colour patches | **Done 2026-12-06** ([step-4.md](step-4.md)) |
+| 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | **Done 2026-12-06** ([step-5.md](step-5.md)) |
+| 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | **Next** |
 | 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | Not started |
 | 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | Later (**key learning goal**) |
 | 9 | Testing & handover: unit tests, Postman collection, demo data, docs | Not started |
@@ -183,7 +189,7 @@ backend/  cv-service/  frontend/  db/  deploy/  docs/  .env.example  README.md
 ## 9. Open questions
 
 - [ ] Server provider (decide at Step 8)
-- [ ] Reference colour card design (Step 4)
+- [x] Reference colour card design (Step 4): FDL-CARD-1, decision 31
 - [ ] Real kit data: colour charts, read-time windows from the leaflets, sample photos (positive, negative, blank). Needed before results mean anything.
 - [ ] What's due: live demo / report / viva?
 

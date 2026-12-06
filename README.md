@@ -79,6 +79,13 @@ Open http://localhost:5173. The page should say **Backend: UP**.
 Stop the database with `docker compose -f deploy/docker-compose.dev.yml down`.
 Your data stays in the named volume. Adding `-v` deletes it.
 
+## The reference card
+
+Print `docs/card/FDL-CARD-1-print.svg` at **100% (actual size)** on matte
+paper, and check that the ruler on the card measures 50 mm. The same sheet
+has demo samples for showing the app without real kits. See
+[docs/step-4.md](docs/step-4.md).
+
 ## Tests
 
 Backend tests need Docker running: they start a temporary Postgres 17

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<g transform="translate(30,15)">
+<rect x="0.00" y="0.00" width="150.00" height="100.00" fill="#FFFFFF" stroke="#BBBBBB" stroke-width="0.2"/>
+<rect x="5.00" y="5.00" width="15.00" height="15.00" fill="#000000" />
+<rect x="7.50" y="7.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="12.50" y="7.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="15.00" y="7.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="10.00" y="10.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="15.00" y="10.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="12.50" y="12.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="15.00" y="12.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="12.50" y="15.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="130.00" y="5.00" width="15.00" height="15.00" fill="#000000" />
+<rect x="132.50" y="10.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="135.00" y="10.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="137.50" y="10.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="140.00" y="10.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="132.50" y="12.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="140.00" y="12.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="132.50" y="15.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="137.50" y="15.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="130.00" y="80.00" width="15.00" height="15.00" fill="#000000" />
+<rect x="137.50" y="82.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="140.00" y="82.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="137.50" y="85.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="140.00" y="85.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="137.50" y="87.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="132.50" y="90.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="135.00" y="90.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="140.00" y="90.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="5.00" y="80.00" width="15.00" height="15.00" fill="#000000" />
+<rect x="7.50" y="82.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="15.00" y="82.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="7.50" y="85.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="15.00" y="85.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="10.00" y="87.50" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="10.00" y="90.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="12.50" y="90.00" width="2.50" height="2.50" fill="#FFFFFF" />
+<rect x="8.00" y="23.00" width="12.00" height="12.00" fill="#F2F2F2" />
+<rect x="22.00" y="23.00" width="12.00" height="12.00" fill="#C8C8C8" />
+<rect x="36.00" y="23.00" width="12.00" height="12.00" fill="#A0A0A0" />
+<rect x="50.00" y="23.00" width="12.00" height="12.00" fill="#787878" />
+<rect x="64.00" y="23.00" width="12.00" height="12.00" fill="#505050" />
+<rect x="78.00" y="23.00" width="12.00" height="12.00" fill="#282828" />
+<rect x="8.00" y="37.00" width="12.00" height="12.00" fill="#6A1B9A" />
+<rect x="22.00" y="37.00" width="12.00" height="12.00" fill="#7B3FA0" />
+<rect x="36.00" y="37.00" width="12.00" height="12.00" fill="#3C2A55" />
+<rect x="50.00" y="37.00" width="12.00" height="12.00" fill="#1F3A93" />
+<rect x="64.00" y="37.00" width="12.00" height="12.00" fill="#1565C0" />
+<rect x="78.00" y="37.00" width="12.00" height="12.00" fill="#8FB8DE" />
+<rect x="8.00" y="51.00" width="12.00" height="12.00" fill="#2E7D5B" />
+<rect x="22.00" y="51.00" width="12.00" height="12.00" fill="#9CB84A" />
+<rect x="36.00" y="51.00" width="12.00" height="12.00" fill="#E3B341" />
+<rect x="50.00" y="51.00" width="12.00" height="12.00" fill="#C1440E" />
+<rect x="64.00" y="51.00" width="12.00" height="12.00" fill="#B23A2E" />
+<rect x="78.00" y="51.00" width="12.00" height="12.00" fill="#8E1B3A" />
+<rect x="8.00" y="65.00" width="12.00" height="12.00" fill="#E8A0B4" />
+<rect x="22.00" y="65.00" width="12.00" height="12.00" fill="#7A4A2A" />
+<rect x="36.00" y="65.00" width="12.00" height="12.00" fill="#EDE2C8" />
+<rect x="50.00" y="65.00" width="12.00" height="12.00" fill="#2A9DB5" />
+<rect x="64.00" y="65.00" width="12.00" height="12.00" fill="#B0307A" />
+<rect x="78.00" y="65.00" width="12.00" height="12.00" fill="#C89870" />
+<rect x="98.00" y="23.00" width="44.00" height="54.00" fill="none" stroke="#888888" stroke-width="0.3" stroke-dasharray="1.5,1"/>
+<text x="120.0" y="27" font-family="Arial, sans-serif" font-size="2.4" text-anchor="middle" font-weight="bold">PLACE SAMPLE HERE</text>
+<path d="M 113 45.5 L 113 43 L 115.5 43" fill="none" stroke="#555555" stroke-width="0.3"/>
+<path d="M 127 45.5 L 127 43 L 124.5 43" fill="none" stroke="#555555" stroke-width="0.3"/>
+<path d="M 127 54.5 L 127 57 L 124.5 57" fill="none" stroke="#555555" stroke-width="0.3"/>
+<path d="M 113 54.5 L 113 57 L 115.5 57" fill="none" stroke="#555555" stroke-width="0.3"/>
+<text x="75.0" y="11" font-family="Arial, sans-serif" font-size="3.2" text-anchor="middle" font-weight="bold">Field Drug Logger reference card &#183; FDL-CARD-1 v1</text>
+<text x="75.0" y="16" font-family="Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal">Keep flat, clean and out of direct glare. Don't laminate (gloss).</text>
+<path d="M 50 88 L 100 88 M 50 86.5 L 50 89.5 M 100 86.5 L 100 89.5" stroke="#000000" stroke-width="0.3"/>
+<text x="75" y="93" font-family="Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal">This bar must measure exactly 50 mm (print at 100%, matte paper)</text>
+</g>
+<text x="30" y="130" font-family="Arial, sans-serif" font-size="3.0" text-anchor="start" font-weight="bold">DEMO SAMPLES (not drug tests). Cut out and place one in the sample zone, then photograph the whole card.</text>
+<rect x="30.00" y="135.00" width="30.00" height="30.00" fill="#5B2A86" stroke="#BBBBBB" stroke-width="0.2"/>
+<text x="30" y="169" font-family="Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal">DEMO positive</text>
+<rect x="80.00" y="135.00" width="30.00" height="30.00" fill="#EFE6C4" stroke="#BBBBBB" stroke-width="0.2"/>
+<text x="80" y="169" font-family="Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal">DEMO negative</text>
+<rect x="130.00" y="135.00" width="30.00" height="30.00" fill="#A77FA0" stroke="#BBBBBB" stroke-width="0.2"/>
+<text x="130" y="169" font-family="Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal">DEMO in-between (expect INCONCLUSIVE)</text>
+<rect x="30.00" y="180.00" width="30.00" height="38.00" fill="#FFFFFF" stroke="#BBBBBB" stroke-width="0.2"/>
+<rect x="33.00" y="183.00" width="24.00" height="32.00" fill="none" stroke="#999999" stroke-width="0.25"/>
+<rect x="35.00" y="190.90" width="5.33" height="1.20" fill="#B0306A" />
+<rect x="35.00" y="205.90" width="5.33" height="1.20" fill="#B0306A" />
+<text x="37.666666666666664" y="216.6" font-family="Arial, sans-serif" font-size="1.8" text-anchor="middle" font-weight="normal">THC</text>
+<rect x="42.33" y="190.90" width="5.33" height="1.20" fill="#B0306A" />
+<text x="45.0" y="216.6" font-family="Arial, sans-serif" font-size="1.8" text-anchor="middle" font-weight="normal">MOR</text>
+<rect x="49.67" y="190.90" width="5.33" height="1.20" fill="#B0306A" />
+<rect x="49.67" y="205.90" width="5.33" height="1.20" fill="#B0306A" />
+<text x="52.33333333333333" y="216.6" font-family="Arial, sans-serif" font-size="1.8" text-anchor="middle" font-weight="normal">AMP</text>
+<text x="64" y="200" font-family="Arial, sans-serif" font-size="2.4" text-anchor="start" font-weight="normal">DEMO strip A: THC neg, MOR pos, AMP neg</text>
+<text x="64" y="204" font-family="Arial, sans-serif" font-size="2.0" text-anchor="start" font-weight="normal">C line at top, T line at bottom. Mark the window (grey frame) as the read area.</text>
+<rect x="30.00" y="225.00" width="30.00" height="38.00" fill="#FFFFFF" stroke="#BBBBBB" stroke-width="0.2"/>
+<rect x="33.00" y="228.00" width="24.00" height="32.00" fill="none" stroke="#999999" stroke-width="0.25"/>
+<rect x="35.00" y="235.90" width="5.33" height="1.20" fill="#B0306A" />
+<rect x="35.00" y="250.90" width="5.33" height="1.20" fill="#B0306A" />
+<text x="37.666666666666664" y="261.6" font-family="Arial, sans-serif" font-size="1.8" text-anchor="middle" font-weight="normal">THC</text>
+<rect x="42.33" y="250.90" width="5.33" height="1.20" fill="#B0306A" />
+<text x="45.0" y="261.6" font-family="Arial, sans-serif" font-size="1.8" text-anchor="middle" font-weight="normal">MOR</text>
+<rect x="49.67" y="235.90" width="5.33" height="1.20" fill="#B0306A" />
+<rect x="49.67" y="250.90" width="5.33" height="1.20" fill="#B0306A" />
+<text x="52.33333333333333" y="261.6" font-family="Arial, sans-serif" font-size="1.8" text-anchor="middle" font-weight="normal">AMP</text>
+<text x="64" y="245" font-family="Arial, sans-serif" font-size="2.4" text-anchor="start" font-weight="normal">DEMO strip B: no control line on MOR (expect INVALID)</text>
+<text x="64" y="249" font-family="Arial, sans-serif" font-size="2.0" text-anchor="start" font-weight="normal">C line at top, T line at bottom. Mark the window (grey frame) as the read area.</text>
+</svg>

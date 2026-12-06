@@ -1,0 +1,45 @@
+{
+  "card_id": "FDL-CARD-1",
+  "version": 1,
+  "description": "Reference colour card: 4 ArUco corner markers, 24 colour patches, a sample zone. All positions in millimetres from the card's top-left corner.",
+  "size_mm": [150, 100],
+  "aruco_dictionary": "DICT_4X4_50",
+  "markers": [
+    {"id": 0, "x": 5,   "y": 5,  "size": 15, "corner": "top-left"},
+    {"id": 1, "x": 130, "y": 5,  "size": 15, "corner": "top-right"},
+    {"id": 2, "x": 130, "y": 80, "size": 15, "corner": "bottom-right"},
+    {"id": 3, "x": 5,   "y": 80, "size": 15, "corner": "bottom-left"}
+  ],
+  "patch_grid": {"x": 8, "y": 23, "size": 12, "gap": 2, "cols": 6},
+  "patches": [
+    {"name": "neutral 95%",  "hex": "#F2F2F2"},
+    {"name": "neutral 78%",  "hex": "#C8C8C8"},
+    {"name": "neutral 63%",  "hex": "#A0A0A0"},
+    {"name": "neutral 47%",  "hex": "#787878"},
+    {"name": "neutral 31%",  "hex": "#505050"},
+    {"name": "neutral 16%",  "hex": "#282828"},
+
+    {"name": "purple",       "hex": "#6A1B9A"},
+    {"name": "violet",       "hex": "#7B3FA0"},
+    {"name": "dark purple",  "hex": "#3C2A55"},
+    {"name": "deep blue",    "hex": "#1F3A93"},
+    {"name": "blue",         "hex": "#1565C0"},
+    {"name": "light blue",   "hex": "#8FB8DE"},
+
+    {"name": "green",        "hex": "#2E7D5B"},
+    {"name": "yellow-green", "hex": "#9CB84A"},
+    {"name": "yellow",       "hex": "#E3B341"},
+    {"name": "orange",       "hex": "#C1440E"},
+    {"name": "red",          "hex": "#B23A2E"},
+    {"name": "deep red",     "hex": "#8E1B3A"},
+
+    {"name": "pink",         "hex": "#E8A0B4"},
+    {"name": "brown",        "hex": "#7A4A2A"},
+    {"name": "beige",        "hex": "#EDE2C8"},
+    {"name": "cyan",         "hex": "#2A9DB5"},
+    {"name": "magenta",      "hex": "#B0307A"},
+    {"name": "tan",          "hex": "#C89870"}
+  ],
+  "sample_zone": {"x": 98, "y": 23, "w": 44, "h": 54},
+  "default_roi": {"x": 114, "y": 44, "w": 12, "h": 12}
+}
