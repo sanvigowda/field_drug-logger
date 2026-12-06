@@ -1,5 +1,9 @@
 package com.fielddruglogger;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -34,8 +38,19 @@ public abstract class DatabaseTestBase {
     // Testcontainers' default user is a superuser, which plays the OWNER role.
     protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17");
 
+    /** Stands in for the Python CV service (Step 6 tests switch it up/down). */
+    protected static final FakeCvService FAKE_CV = new FakeCvService();
+
+    /** A fresh folder for the signing key, so tests never touch the real keys/. */
+    protected static final Path KEY_DIR;
+
     static {
         POSTGRES.start();
+        try {
+            KEY_DIR = Files.createTempDirectory("fdl-test-keys");
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @DynamicPropertySource
@@ -51,6 +66,10 @@ public abstract class DatabaseTestBase {
         registry.add("ADMIN_PASSWORD", () -> ADMIN_PASSWORD);
         // Cheapest BCrypt cost, so the many logins in tests stay fast.
         registry.add("app.security.bcrypt-strength", () -> "4");
+        registry.add("CV_SERVICE_URL", FAKE_CV::url);
+        registry.add("SIGNING_KEY_DIR", KEY_DIR::toString);
+        // Tests trigger the retry worker themselves; keep the background one out of the way.
+        registry.add("app.cv.retry-interval", () -> "1h");
     }
 
     /** A connection as the OWNER, to prove the triggers stop even privileged users. */

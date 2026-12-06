@@ -62,6 +62,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/health", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        // Public keys are public: anyone may check signatures.
+                        .requestMatchers(HttpMethod.GET, "/api/keys").permitAll()
+                        // Verifying the chain: supervisors and admins.
+                        .requestMatchers("/api/records/verify", "/api/records/*/verify")
+                                .hasAnyRole("SUPERVISOR", "ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         // Profiles: everyone logged in may read; only admins change them.
                         .requestMatchers(HttpMethod.POST, "/api/profiles/**").hasRole("ADMIN")

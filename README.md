@@ -79,6 +79,13 @@ Open http://localhost:5173. The page should say **Backend: UP**.
 Stop the database with `docker compose -f deploy/docker-compose.dev.yml down`.
 Your data stays in the named volume. Adding `-v` deletes it.
 
+## Signing key
+
+The backend creates an Ed25519 signing key in `keys/` on first start
+(git-ignored). **Back it up.** Records signed with it can always be checked
+with its public key (`GET /api/keys`), but without the private key no one can
+sign as this server again. See [docs/step-6.md](docs/step-6.md).
+
 ## The reference card
 
 Print `docs/card/FDL-CARD-1-print.svg` at **100% (actual size)** on matte

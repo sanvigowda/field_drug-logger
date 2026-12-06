@@ -139,7 +139,9 @@ class DatabaseSchemaTests extends DatabaseTestBase {
                 .hasStackTraceContaining("append-only");
         assertThatThrownBy(() -> owner.update("UPDATE test_images SET content_type = 'image/png' WHERE record_id = ?", recordId))
                 .hasStackTraceContaining("append-only");
-        assertThatThrownBy(() -> owner.execute("TRUNCATE test_images, test_records"))
+        // CASCADE gets past the foreign keys (pending_analysis, V8), so this
+        // proves the TRUNCATE trigger itself still stops it.
+        assertThatThrownBy(() -> owner.execute("TRUNCATE test_images, test_records CASCADE"))
                 .hasStackTraceContaining("append-only");
     }
 

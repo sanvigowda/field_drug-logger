@@ -35,7 +35,7 @@ public class LoginThrottle {
     public LoginThrottle() {
         this(Clock.systemUTC());
     }
-
+    
     LoginThrottle(Clock clock) {
         this.clock = clock;
     }

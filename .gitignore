@@ -20,3 +20,6 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Ed25519 signing keys (Step 6): never commit a private key
+keys/

@@ -32,10 +32,10 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 - [ ] Camera-based image capture
 - [x] Reference colour card detection and calibration (CV service; wired in Step 6)
 - [x] Automated result classification (CV service; wired in Step 6)
-- [ ] Timestamp and GPS capture
-- [ ] SHA-256 hash of the original image
-- [ ] Digitally signed, tamper-evident records
-- [ ] Searchable test history
+- [ ] Timestamp and GPS capture (backend stores and checks them; capture in Step 7)
+- [x] SHA-256 hash of the original image
+- [x] Digitally signed, tamper-evident records
+- [x] Searchable test history (API; screens in Step 7)
 
 ---
 
@@ -99,6 +99,11 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 33. **Colour correction:** a 3x3 matrix in linear RGB, fitted by least squares on the 24 patches. Residual = mean dE2000 of the corrected patches.
 34. **CIEDE2000 is written by hand** (numpy) and checked against the 34 Sharma et al. (2005) test pairs. No colour library.
 35. **Demo without real kits:** the card and demo samples (3 swatches, 2 printed strips) are printed on one A4 sheet; DEMO-COLOUR and DEMO-STRIP profiles (V7, `"demo": true`) match them. The UI must label their results DEMO.
+36. **Timing uses the phone's own timer (2026-12-06):** elapsed = capture - reagent (same clock). Impossible orders are rejected; clock offset and upload delay are recorded, late uploads are allowed (offline queue).
+37. **Signing key is generated on first start** in git-ignored `keys/` (Ed25519; key_id stored per entry; old public keys in `keys/retired/`; public keys at GET /api/keys).
+38. **Corrections keep the original:** a correction is a new entry; operators fix their own typed details; supervisors/admins may also change the result (result_source MANUAL). Only the newest entry of a test can be corrected.
+39. **CV service down: save and queue.** The test is saved at once as a signed PENDING entry (reason CV_UNAVAILABLE); a worker retries every 30 s and adds an ANALYSIS entry with the result and what happened (received/analysed times, attempts, error). A result entered by hand first is not overridden.
+40. **Every row is a chain entry** (TEST / CORRECTION / ANALYSIS) with root_record_id; the canonical form `fdl-entry-v1` (sorted-key JSON, micro-second UTC timestamps, plain numbers) is what gets hashed.
 
 ---
 
@@ -172,8 +177,8 @@ The full request/response as built (with `card_id`, `correction_matrix`, `roi_mm
 | 3 | Test profiles: seed JSON, versioning, admin API | **Done 2026-12-02** ([step-3.md](step-3.md)) |
 | 4 | Reference colour card: printable ArUco markers + colour patches | **Done 2026-12-06** ([step-4.md](step-4.md)) |
 | 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | **Done 2026-12-06** ([step-5.md](step-5.md)) |
-| 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | **Next** |
-| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | Not started |
+| 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | **Done 2026-12-06** ([step-6.md](step-6.md)) |
+| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **Next** |
 | 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | Later (**key learning goal**) |
 | 9 | Testing & handover: unit tests, Postman collection, demo data, docs | Not started |
 

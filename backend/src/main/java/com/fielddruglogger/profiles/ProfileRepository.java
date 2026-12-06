@@ -39,6 +39,12 @@ public class ProfileRepository {
                 .query(this::map).list();
     }
 
+    /** The version operators currently get for this profile, if it's enabled. */
+    public Optional<Profile> findCurrent(String profileId) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM test_profiles WHERE profile_id = ? AND enabled")
+                .param(profileId).query(this::map).optional();
+    }
+
     /** Every version of every profile (admin view). */
     public List<Profile> findAll() {
         return jdbc.sql("SELECT " + COLUMNS + " FROM test_profiles ORDER BY phase, profile_id, version")
