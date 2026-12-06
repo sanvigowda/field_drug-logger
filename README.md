@@ -64,17 +64,23 @@ cd backend; .\mvnw.cmd spring-boot:run
 # Terminal 3: CV service on http://localhost:8000
 cd cv-service; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 
-# Terminal 4: frontend on http://localhost:5173
+# Terminal 4: frontend on https://localhost:5173
 cd frontend; npm run dev
 ```
 
-Open http://localhost:5173. The page should say **Backend: UP**.
+Open https://localhost:5173 and accept the certificate warning once (it is a
+self-signed development certificate; camera and GPS need HTTPS). Log in with
+`ADMIN_USERNAME` / `ADMIN_PASSWORD` from `.env`.
+
+**On your phone:** same Wi-Fi as the laptop, open `https://<laptop-ip>:5173`
+(Vite prints the address as "Network"), accept the warning. If it doesn't load,
+allow Node.js through Windows Firewall on private networks.
 
 | Check | URL |
 |---|---|
 | Backend | http://localhost:8080/api/health |
 | CV service | http://localhost:8000/health (API docs at `/docs`) |
-| Through the frontend proxy | http://localhost:5173/api/health |
+| Through the frontend proxy | https://localhost:5173/api/health |
 
 Stop the database with `docker compose -f deploy/docker-compose.dev.yml down`.
 Your data stays in the named volume. Adding `-v` deletes it.
@@ -101,5 +107,5 @@ container (Testcontainers) and never touch your dev database.
 ```powershell
 cd backend; .\mvnw.cmd test
 cd cv-service; .\.venv\Scripts\python.exe -m pytest
-cd frontend; npm run lint; npm run build
+cd frontend; npm test; npm run lint; npm run build
 ```

@@ -1,45 +1,34 @@
-import { useEffect, useState } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router'
 
-// Step 0 smoke test: ask the backend if it's alive through the Vite proxy.
-// The real screens (login, test wizard, history) are built in Step 7.
+import { AuthProvider, RequireAuth } from './auth.jsx'
+import Layout from './components/Layout.jsx'
+import BackLink from './components/BackLink.jsx'
+import Account from './pages/Account.jsx'
+import ComingSoon from './pages/ComingSoon.jsx'
+import Home from './pages/Home.jsx'
+import Login from './pages/Login.jsx'
+
+const SUPERVISORS = ['SUPERVISOR', 'ADMIN']
+const ADMINS = ['ADMIN']
+
 export default function App() {
-  const [health, setHealth] = useState(null)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      })
-      .then(setHealth)
-      .catch((err) => setError(err.message))
-  }, [])
-
-  const status = health ? 'UP' : error ? 'DOWN' : 'checking…'
-
   return (
-    <main className="page">
-      <h1>Field Drug Logger</h1>
-      <p className="subtitle">Step 0: system check</p>
-      <section className="card">
-        <div className="row">
-          <span className="label">Backend</span>
-          <span className={health ? 'up' : error ? 'down' : ''}>{status}</span>
-        </div>
-        {health && (
-          <div className="row">
-            <span className="label">Server time</span>
-            <span>{new Date(health.serverTime).toLocaleString()}</span>
-          </div>
-        )}
-        {error && (
-          <div className="row">
-            <span className="label">Error</span>
-            <span>{error}</span>
-          </div>
-        )}
-      </section>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
+            <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
+            <Route path="/tests/new" element={<RequireAuth><ComingSoon title="New test" piece={2} /></RequireAuth>} />
+            <Route path="/history" element={<RequireAuth><ComingSoon title="History" piece={3} /></RequireAuth>} />
+            <Route path="/verify" element={<RequireAuth roles={SUPERVISORS}><ComingSoon title="Verify records" piece={5} /></RequireAuth>} />
+            <Route path="/admin/users" element={<RequireAuth roles={ADMINS}><ComingSoon title="Users" piece={5} /></RequireAuth>} />
+            <Route path="/admin/profiles" element={<RequireAuth roles={ADMINS}><ComingSoon title="Test kits" piece={5} /></RequireAuth>} />
+            <Route path="*" element={<main className="page"><BackLink /><h1>Page not found</h1></main>} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

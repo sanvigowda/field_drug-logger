@@ -28,7 +28,7 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 
 ## 2. Must-demonstrate features
 
-- [x] User authentication and operator identification (backend; login screen in Step 7)
+- [x] User authentication and operator identification (backend + login screen)
 - [ ] Camera-based image capture
 - [x] Reference colour card detection and calibration (CV service; wired in Step 6)
 - [x] Automated result classification (CV service; wired in Step 6)
@@ -86,7 +86,7 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 20. **Two DB logins (2026-11-30):** `fdl_owner` runs Flyway only. `fdl_app` runs the app (SELECT/INSERT, plus a few column UPDATEs on users/profiles). Flyway creates `fdl_app` from `.env`.
 21. **The backend runs in UTC (2026-11-30).** The DB stores UTC and the frontend shows IST. This also avoids Windows' legacy "Asia/Calcutta" zone name, which Postgres 17 rejects.
 22. **The database computes and checks hashes itself (2026-11-30):** `profile_hash` comes from a trigger; image bytes are re-hashed by a CHECK constraint and must match the record.
-23. **Login tokens (2026-12-02):** HS256 JWT signed with `JWT_SECRET`, valid 8 hours (one shift), no refresh tokens. The frontend keeps it in `sessionStorage` and sends it as `Authorization: Bearer`. No cookies, so no CSRF handling.
+23. **Login tokens (2026-12-02):** HS256 JWT signed with `JWT_SECRET`, valid 8 hours (one shift), no refresh tokens. The frontend keeps it in `localStorage` (changed from sessionStorage by decision 42) and sends it as `Authorization: Bearer`. No cookies, so no CSRF handling.
 24. **Every request re-reads the user from the DB (2026-12-02):** disabling an account or changing a role applies immediately, even to tokens already issued. The `role` inside the token is only for display.
 25. **Operators see only their own records; supervisors and admins see all (2026-12-02).** Enforced in Step 6.
 26. **Login throttle (2026-12-02):** 5 wrong passwords for one username within 5 minutes blocks it until the oldest failure is 5 minutes old (HTTP 429). Kept in memory.
@@ -104,6 +104,13 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 38. **Corrections keep the original:** a correction is a new entry; operators fix their own typed details; supervisors/admins may also change the result (result_source MANUAL). Only the newest entry of a test can be corrected.
 39. **CV service down: save and queue.** The test is saved at once as a signed PENDING entry (reason CV_UNAVAILABLE); a worker retries every 30 s and adds an ANALYSIS entry with the result and what happened (received/analysed times, attempts, error). A result entered by hand first is not overridden.
 40. **Every row is a chain entry** (TEST / CORRECTION / ANALYSIS) with root_record_id; the canonical form `fdl-entry-v1` (sorted-key JSON, micro-second UTC timestamps, plain numbers) is what gets hashed.
+41. **Photos come from the phone's own camera app (2026-12-06):** full resolution and autofocus. A photo whose file time is before "Reagent added" is refused (it was picked from the gallery).
+42. **The login is kept in `localStorage` for the 8-hour shift (2026-12-06):** offline mode needs it to survive the app being closed. Removed on logout and at expiry. Logging in needs a connection; tests during the shift don't.
+43. **Reagent timer (2026-12-06):** the camera button opens when the read window opens; a countdown shows the time left; after the window a photo is still allowed with a red warning (the CV service marks it INVALID). The screen is kept awake while the timer runs.
+44. **GPS is optional (2026-12-06):** started when the test begins, accuracy shown; with no fix or no permission the test is still submitted and marked "no location".
+45. **Dev runs on HTTPS (2026-12-06)** with a self-signed certificate (`@vitejs/plugin-basic-ssl`), so a phone on the same Wi-Fi can use the camera and GPS. The real certificate comes in Step 8.
+46. **Offline mode (2026-12-06):** the app is a PWA; finished tests made with no signal are stored on the phone (IndexedDB) and uploaded automatically when the connection returns, only under the same operator's login.
+47. **Frontend stack:** React Router 7 for screens; Vitest for logic tests (`npm test`); screens are checked in a real browser and on a phone.
 
 ---
 
@@ -178,7 +185,7 @@ The full request/response as built (with `card_id`, `correction_matrix`, `roi_mm
 | 4 | Reference colour card: printable ArUco markers + colour patches | **Done 2026-12-06** ([step-4.md](step-4.md)) |
 | 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | **Done 2026-12-06** ([step-5.md](step-5.md)) |
 | 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | **Done 2026-12-06** ([step-6.md](step-6.md)) |
-| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **Next** |
+| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **In progress**: piece 1/5 (login, app frame) done ([step-7.md](step-7.md)) |
 | 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | Later (**key learning goal**) |
 | 9 | Testing & handover: unit tests, Postman collection, demo data, docs | Not started |
 
