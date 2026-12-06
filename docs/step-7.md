@@ -5,8 +5,8 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 | Piece | What | Status |
 |---|---|---|
 | 1 | Login, app frame, home, my account | **Done 2026-12-06** |
-| 2 | New test: kit → details → reagent timer → camera → strip box → submit | Next |
-| 3 | Result screen, history, test timeline, corrections | |
+| 2 | New test: kit → details → reagent timer → camera → strip box → submit, result screen | **Done 2026-12-06** |
+| 3 | History, test timeline, corrections | Next |
 | 4 | Offline mode: installable app, tests saved on the phone, auto-upload | |
 | 5 | Supervisor (verify) and admin (users, kits) screens | |
 
@@ -16,10 +16,61 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 |---|---|---|
 | 41 | How is the photo taken? | The phone's own camera app (full resolution). A photo older than "Reagent added" is refused. |
 | 42 | Where is the login kept? | `localStorage` for the 8-hour shift, so offline mode survives the app closing. Cleared on logout and at expiry. |
-| 43 | Read window | Camera opens when the window opens; countdown; a late photo is allowed with a red warning (CV marks it INVALID). Screen kept awake. |
+| 43 | Read window | Camera opens when the window opens; countdown; a late photo is allowed with a red warning (CV marks it INCONCLUSIVE, reason TIMING). Screen kept awake. |
 | 44 | GPS | Optional: shown with accuracy; with no fix the test is still saved, marked "no location". |
 | 45 | Testing on a phone | Dev server on HTTPS with a self-signed certificate. |
 | 46 | No signal | Tests saved on the phone and uploaded when the signal returns, under the same operator. |
+
+## Piece 2: the new-test steps
+
+| Steps by kit type | |
+|---|---|
+| Colour test | Kit → Details → Test (timer + photo) → Submit |
+| Strip | Kit → Details → Test → **Strip box** → Submit |
+| Instrument | Kit → Details → Photo of its screen → **Result typed in** → Submit |
+
+| File (in `frontend/src/`) | What it does |
+|---|---|
+| `newtest/logic.js` | The rules, as plain tested functions: steps per kit type, timer phases, photo type and time checks, strip box, best GPS fix, detail checks, the upload |
+| `newtest/NewTest.jsx` | The step-by-step screen; saves the unfinished test on the phone after every change; GPS runs from the start |
+| `newtest/FormSteps.jsx` | Choose kit (DEMO / UNVERIFIED tags; list cached for offline), details, instrument result |
+| `newtest/TestStep.jsx` | "Reagent added" → countdown → camera; photo preview and timing verdict |
+| `newtest/StripBoxStep.jsx` | Drag a box over the strip's result window; panels numbered left to right |
+| `newtest/ReviewStep.jsx` | Everything on one screen with Edit links; Submit |
+| `newtest/hooks.js` | Clock, screen wake lock, GPS watch, photo preview |
+| `db.js` | Storage on the phone (IndexedDB): the unfinished test now, the offline outbox in piece 4 |
+| `pages/RecordView.jsx`, `labels.js` | The result: big coloured verdict, DEMO / UNVERIFIED banners, reason in plain words, "presumptive" note, panels, photo, details, photo SHA-256. A PENDING result re-checks every 15 s |
+
+Details worth knowing:
+
+- **Nothing is lost on a reload.** Some phones close the browser while the
+  camera app is open; the test (with its photo) is saved on the phone after
+  every change, per user, and deleted after a successful submit or "Discard".
+- **Gallery photos are refused**: the photo's file time must not be before
+  "Reagent added" (2 s tolerance). The capture time sent is that file time.
+- **HEIC (iPhone "High Efficiency")** is refused with instructions to switch the
+  camera to "Most Compatible" (JPEG); the backend accepts only JPEG, PNG, WebP.
+- **The strip box matches what the CV service sees**: both the browser and
+  OpenCV apply the camera's rotation tag (checked).
+- **Kit batch and expiry are remembered** per kit on the phone, since the same
+  box of kits is used all shift.
+- **No location** (refused or no fix) still submits; the reason goes in `deviceInfo.gps`.
+- **The location is not linked to an online map**: clicking a link would send
+  evidence coordinates to an outside site.
+- With no connection, Submit says so and keeps the test; piece 4 makes it
+  upload by itself.
+
+### How it was checked
+
+- `npm test`: 25 logic tests (13 new: timer phases, photo type/time, strip
+  box, GPS, details, upload contents).
+- End to end in headless Edge (phone size, fake GPS) against the real backend
+  and CV service, with synthetic card photos: 20/20 checks. Colour test →
+  POSITIVE DEMO-PURPLE (calibration ΔE 0.39); strip with a dragged box →
+  POSITIVE MOR, panel table; CV service stopped → PENDING with explanation,
+  restarted → the page updated to the late ANALYSIS by itself; expired kit,
+  empty fields and a gallery photo refused; draft survived a reload; no
+  console errors. Chain verify afterwards: OK, 12 entries.
 
 ## Piece 1: login and the app frame
 

@@ -7,6 +7,8 @@ import Account from './pages/Account.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
+import RecordView from './pages/RecordView.jsx'
+import NewTest from './newtest/NewTest.jsx'
 
 const SUPERVISORS = ['SUPERVISOR', 'ADMIN']
 const ADMINS = ['ADMIN']
@@ -20,7 +22,8 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
             <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
-            <Route path="/tests/new" element={<RequireAuth><ComingSoon title="New test" piece={2} /></RequireAuth>} />
+            <Route path="/tests/new" element={<RequireAuth><NewTest /></RequireAuth>} />
+            <Route path="/records/:id" element={<RequireAuth><RecordView /></RequireAuth>} />
             <Route path="/history" element={<RequireAuth><ComingSoon title="History" piece={3} /></RequireAuth>} />
             <Route path="/verify" element={<RequireAuth roles={SUPERVISORS}><ComingSoon title="Verify records" piece={5} /></RequireAuth>} />
             <Route path="/admin/users" element={<RequireAuth roles={ADMINS}><ComingSoon title="Users" piece={5} /></RequireAuth>} />
