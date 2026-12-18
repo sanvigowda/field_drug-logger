@@ -8,7 +8,7 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 | 2 | New test: kit → details → reagent timer → camera → strip box → submit, result screen | **Done 2026-12-06** |
 | 3 | History, test timeline, corrections | **Done 2026-12-18** |
 | 4 | Offline mode: installable app, tests saved on the phone, auto-upload | **Done 2026-12-18** |
-| 5 | Supervisor (verify) and admin (users, kits) screens | Next |
+| 5 | Supervisor (verify) and admin (users, kits) screens | **Done 2026-12-18** |
 
 ## Decisions (PROJECT_CONTEXT 41-47)
 
@@ -20,6 +20,32 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 | 44 | GPS | Optional: shown with accuracy; with no fix the test is still saved, marked "no location". |
 | 45 | Testing on a phone | Dev server on HTTPS with a self-signed certificate. |
 | 46 | No signal | Tests saved on the phone and uploaded when the signal returns, under the same operator. |
+
+## Piece 5: verify, users, test kits
+
+| File (in `frontend/src/admin/`) | What it does |
+|---|---|
+| `Verify.jsx` | Supervisor, admin: checks the whole chain; OK, or what is wrong with a link to each test |
+| `Users.jsx` | Admin: add, edit, switch off, set a new password |
+| `Kits.jsx` | Admin: all kits and versions, switch on/off, mark verified, publish a version or a new kit |
+| `logic.js` | Their rules, as plain tested functions |
+
+- **Removed newest entries:** a chain can't show that its last entries are gone.
+  The phone remembers the last good check and warns if there are fewer entries
+  now. The screen also shows the newest number and hash, to be noted elsewhere.
+- **Accounts are switched off, not deleted**; old records point to them. Admins
+  can't change their own role or switch themselves off.
+- **Kit definitions are edited as JSON**, starting from the newest version or a
+  template, with the colours shown while typing. The server lists everything
+  wrong with it. New versions start off; using one asks first.
+- **After "Log out" the next login starts at home**, so the next person doesn't
+  land on a screen they may not open. After an expired login you return to your screen.
+
+### How it was checked
+
+41 logic tests, and 28/28 end-to-end checks on a throwaway database. One record
+was changed directly in the database (as someone with full access could):
+Verify named the record and said its contents had changed.
 
 ## Piece 4: offline mode
 

@@ -10,8 +10,13 @@ import { clearSession, loadSession, msLeft, saveSession } from './session.js'
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => loadSession())
 
-  const logout = useCallback(() => {
+  // Logged out by hand: the next person on this phone starts at home, not on
+  // the screen this one left. After an expired login you return to your screen.
+  const [leftByHand, setLeftByHand] = useState(false)
+
+  const logout = useCallback(({ byHand = false } = {}) => {
     clearSession()
+    setLeftByHand(byHand)
     setSession(null)
   }, [])
 
@@ -20,6 +25,7 @@ export function AuthProvider({ children }) {
     const s = { token: res.token, expiresAt: res.expiresAt, user: res.user }
     saveSession(s)
     setSession(s)
+    setLeftByHand(false)
     return s.user
   }, [])
 
@@ -33,7 +39,7 @@ export function AuthProvider({ children }) {
   // Log out the moment the 8-hour login ends.
   useEffect(() => {
     if (!session) return undefined
-    const t = setTimeout(logout, Math.min(msLeft(session), 2 ** 31 - 1))
+    const t = setTimeout(() => logout(), Math.min(msLeft(session), 2 ** 31 - 1))
     return () => clearTimeout(t)
   }, [session, logout])
 
@@ -59,18 +65,20 @@ export function AuthProvider({ children }) {
     user: session?.user ?? null,
     login,
     logout,
+    leftByHand,
     hasRole: (...roles) => Boolean(session && roles.includes(session.user.role)),
-  }), [session, login, logout])
+  }), [session, login, logout, leftByHand])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 /** Shows children only to a logged-in user with one of the roles. */
 export function RequireAuth({ roles, children }) {
-  const { user } = useAuth()
+  const { user, leftByHand } = useAuth()
   const location = useLocation()
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+    const from = leftByHand ? '/' : location.pathname + location.search
+    return <Navigate to="/login" replace state={{ from }} />
   }
   if (roles && !roles.includes(user.role)) {
     return (

@@ -119,6 +119,8 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 53. **`clientTestId` (2026-12-18):** an id made on the phone for each test, so a repeated upload returns the existing record (`test_submissions`). Not part of the signed entry.
 54. **Kit expiry is judged on the day of the test (2026-12-18)**, so a late upload of a kit that was in date is accepted.
 55. **Service worker (2026-12-18):** written by hand, made by the build, keeps only the app's own files and never `/api` replies. Step 8 must serve `sw.js` with `Cache-Control: no-cache`.
+56. **Verify remembers its last good result on the phone (2026-12-18)**, to notice newest entries being removed, which the chain alone can't show.
+57. **Kit definitions are edited as JSON (2026-12-18)** with colour previews; the server's checks decide what can be published.
 
 ---
 
@@ -193,7 +195,7 @@ The full request/response as built (with `card_id`, `correction_matrix`, `roi_mm
 | 4 | Reference colour card: printable ArUco markers + colour patches | **Done 2026-12-06** ([step-4.md](step-4.md)) |
 | 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | **Done 2026-12-06** ([step-5.md](step-5.md)) |
 | 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | **Done 2026-12-06** ([step-6.md](step-6.md)) |
-| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **In progress**: pieces 1-4/5 (login, app frame, new-test steps, history and corrections, offline mode) done ([step-7.md](step-7.md)) |
+| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **In progress**: all 5 pieces done; the new look (decision 51) is next ([step-7.md](step-7.md)) |
 | 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | Later (**key learning goal**) |
 | 9 | Testing & handover: unit tests, Postman collection, demo data, docs | Not started |
 

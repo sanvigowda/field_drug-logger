@@ -3,8 +3,10 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { AuthProvider, RequireAuth } from './auth.jsx'
 import Layout from './components/Layout.jsx'
 import BackLink from './components/BackLink.jsx'
+import { Kits, KitVersions, NewKit, NewKitVersion } from './admin/Kits.jsx'
+import Users from './admin/Users.jsx'
+import Verify from './admin/Verify.jsx'
 import Account from './pages/Account.jsx'
-import ComingSoon from './pages/ComingSoon.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import Outbox from './outbox/Outbox.jsx'
@@ -30,9 +32,12 @@ export default function App() {
             <Route path="/records/:id/correct" element={<RequireAuth><Correct /></RequireAuth>} />
             <Route path="/outbox" element={<RequireAuth><Outbox /></RequireAuth>} />
             <Route path="/history" element={<RequireAuth><History /></RequireAuth>} />
-            <Route path="/verify" element={<RequireAuth roles={SUPERVISORS}><ComingSoon title="Verify records" piece={5} /></RequireAuth>} />
-            <Route path="/admin/users" element={<RequireAuth roles={ADMINS}><ComingSoon title="Users" piece={5} /></RequireAuth>} />
-            <Route path="/admin/profiles" element={<RequireAuth roles={ADMINS}><ComingSoon title="Test kits" piece={5} /></RequireAuth>} />
+            <Route path="/verify" element={<RequireAuth roles={SUPERVISORS}><Verify /></RequireAuth>} />
+            <Route path="/admin/users" element={<RequireAuth roles={ADMINS}><Users /></RequireAuth>} />
+            <Route path="/admin/profiles" element={<RequireAuth roles={ADMINS}><Kits /></RequireAuth>} />
+            <Route path="/admin/profiles/new" element={<RequireAuth roles={ADMINS}><NewKit /></RequireAuth>} />
+            <Route path="/admin/profiles/:id" element={<RequireAuth roles={ADMINS}><KitVersions /></RequireAuth>} />
+            <Route path="/admin/profiles/:id/new" element={<RequireAuth roles={ADMINS}><NewKitVersion /></RequireAuth>} />
             <Route path="*" element={<main className="page"><BackLink /><h1>Page not found</h1></main>} />
           </Route>
         </Routes>

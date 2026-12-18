@@ -22,7 +22,7 @@ export default function Layout() {
   function onLogout() {
     const question = `${tests(mine.length)} on this phone not uploaded yet. They stay here and upload after you log in again${
       online ? '' : ', but logging in needs a connection'}. Log out?`
-    if (mine.length === 0 || window.confirm(question)) logout()
+    if (mine.length === 0 || window.confirm(question)) logout({ byHand: true })
   }
 
   return (

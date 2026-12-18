@@ -294,3 +294,11 @@ a.banner { display: block; width: calc(100% - 32px); text-decoration: none; }
 .banner-bad { background: var(--bad-bg); color: var(--bad); }
 .outbox-item { display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
 .login-notice { margin-top: 16px; }
+
+/* ---- Admin ---- */
+button.choice { width: 100%; }
+.choice.off { border-style: dashed; }
+.button-link { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.form-title { margin: 0; }
+.colours { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.definition, .field textarea.definition { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
