@@ -1,6 +1,7 @@
 # Step 7: Frontend (the app on the phone)
 
-_Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
+_Started 2026-12-06, finished 2026-12-18. Built in five pieces plus the new look. Checked in a
+phone-sized desktop browser; **not yet tried on a real phone**._
 
 | Piece | What | Status |
 |---|---|---|
@@ -9,6 +10,7 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 | 3 | History, test timeline, corrections | **Done 2026-12-18** |
 | 4 | Offline mode: installable app, tests saved on the phone, auto-upload | **Done 2026-12-18** |
 | 5 | Supervisor (verify) and admin (users, kits) screens | **Done 2026-12-18** |
+| Look | Purple, light and dark, glass login (decision 51) | **Done 2026-12-18** |
 
 ## Decisions (PROJECT_CONTEXT 41-47)
 
@@ -20,6 +22,21 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 | 44 | GPS | Optional: shown with accuracy; with no fix the test is still saved, marked "no location". |
 | 45 | Testing on a phone | Dev server on HTTPS with a self-signed certificate. |
 | 46 | No signal | Tests saved on the phone and uploaded when the signal returns, under the same operator. |
+
+## The look
+
+All colours are variables at the top of `frontend/src/index.css`, once for light
+and once for dark; the app follows the phone's setting. Icons are drawn in
+`components/Icon.jsx`, the login background in `pages/Login.jsx` (no image files).
+
+- **Frosted glass only on the login.** Every other screen is solid: glare makes
+  see-through panels hard to read.
+- **Results are white text on a solid colour**, shaped like a ticket, the same in both themes.
+- **The DEMO tag is teal now**, so it stands out from the purple.
+- Checked: every screen in both themes (login by eye, the others measured: all
+  text at least 4.5:1 contrast), and the main screens at 320 px width. All
+  browser checks were run again on the new look: new test 6/6, history 22/22,
+  admin 28/28, offline 21/21.
 
 ## Piece 5: verify, users, test kits
 

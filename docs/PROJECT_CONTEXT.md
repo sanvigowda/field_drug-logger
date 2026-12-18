@@ -114,7 +114,7 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 48. **Names in API replies (2026-12-18):** records carry `operatorName` (who made the entry) and `testedByName` (who ran the test). They are looked up for display and are not part of the signed record.
 49. **History (2026-12-18):** one row per test with its newest result and a CORRECTED tag; 20 at a time with "Load more"; date filters are whole Indian days.
 50. **Corrections are checked before saving (2026-12-18):** the app shows old value → new value first, because a saved correction can't be deleted.
-51. **Look (2026-12-18), applied after all screens are built:** purple main colour, no pink; frosted glass on the login screen only; light and dark themes both stay.
+51. **Look (2026-12-18):** purple main colour, no pink; frosted glass on the login screen only; light and dark themes both stay.
 52. **Every submit goes through an outbox on the phone (2026-12-18):** saved first, then sent; kept and retried on connection or server problems; given back to the operator if refused.
 53. **`clientTestId` (2026-12-18):** an id made on the phone for each test, so a repeated upload returns the existing record (`test_submissions`). Not part of the signed entry.
 54. **Kit expiry is judged on the day of the test (2026-12-18)**, so a late upload of a kit that was in date is accepted.
@@ -195,7 +195,7 @@ The full request/response as built (with `card_id`, `correction_matrix`, `roi_mm
 | 4 | Reference colour card: printable ArUco markers + colour patches | **Done 2026-12-06** ([step-4.md](step-4.md)) |
 | 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | **Done 2026-12-06** ([step-5.md](step-5.md)) |
 | 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | **Done 2026-12-06** ([step-6.md](step-6.md)) |
-| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **In progress**: all 5 pieces done; the new look (decision 51) is next ([step-7.md](step-7.md)) |
+| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **Done 2026-12-18**, except trying it on a real phone ([step-7.md](step-7.md)) |
 | 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | Later (**key learning goal**) |
 | 9 | Testing & handover: unit tests, Postman collection, demo data, docs | Not started |
 
