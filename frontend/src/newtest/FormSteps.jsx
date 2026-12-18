@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react'
 
-import { api } from '../api.js'
 import { MODE_LABELS, profileTags } from '../labels.js'
+import { refreshKits, savedKits } from './kits.js'
 import { checkDetails, MANUAL_RESULTS, SAMPLE_MATRICES } from './logic.js'
 
-const PROFILES_CACHE = 'fdl.profiles'
 const kitMemoryKey = (profileId) => `fdl.kit.${profileId}`
 
 function readJson(key) {
@@ -33,17 +32,13 @@ export function Tags({ profile }) {
 // ---------------------------------------------------------------- kit
 
 export function KitStep({ draft, update }) {
-  const [profiles, setProfiles] = useState(() => readJson(PROFILES_CACHE))
+  const [profiles, setProfiles] = useState(savedKits)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    api('/api/profiles')
+    refreshKits()
       .then((list) => {
-        // Demo profiles first: they are what can be used without real kits.
-        const sorted = [...list].sort((a, b) => (Boolean(b.definition?.demo) - Boolean(a.definition?.demo))
-          || a.name.localeCompare(b.name))
-        localStorage.setItem(PROFILES_CACHE, JSON.stringify(sorted))
-        setProfiles(sorted)
+        setProfiles(list)
         setError(null)
       })
       .catch((e) => setError(e.offline ? 'Offline: showing the kits saved on this phone.' : e.message))

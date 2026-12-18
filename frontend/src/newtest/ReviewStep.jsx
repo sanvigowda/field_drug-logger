@@ -1,16 +1,18 @@
-// Check everything, then send it. The server stamps its own time, takes the
+// Check everything, then send it (through the outbox, so a lost connection
+// loses nothing). The server stamps its own time, takes the
 // operator from the login, hashes the photo, analyses it and signs the record.
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { api } from '../api.js'
 import { dbDelete } from '../db.js'
 import { formatDateTime, formatSeconds } from '../format.js'
+import { useAuth } from '../hooks.js'
 import { MODE_LABELS } from '../labels.js'
+import { submitTest } from '../outbox/outbox.js'
 import { Tags } from './FormSteps.jsx'
 import { useBlobUrl } from './hooks.js'
-import { buildTestData, missingForSubmit, timerState } from './logic.js'
+import { missingForSubmit, timerState } from './logic.js'
 
 const GPS_PROBLEMS = {
   denied: 'Location permission refused',
@@ -18,20 +20,10 @@ const GPS_PROBLEMS = {
   unsupported: 'This phone has no location service',
 }
 
-function clientInfo() {
-  return {
-    app: 'fdl-web',
-    userAgent: navigator.userAgent,
-    language: navigator.language,
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    screen: `${window.screen.width}x${window.screen.height}`,
-  }
-}
-
-export default function ReviewStep({ draft, back, goTo, storageKey }) {
+export default function ReviewStep({ draft, back, goTo, storageKey, sending, setSending }) {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const photoUrl = useBlobUrl(draft.photo)
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const p = draft.profile
   const missing = missingForSubmit(draft)
@@ -40,23 +32,17 @@ export default function ReviewStep({ draft, back, goTo, storageKey }) {
     : null
 
   async function submit() {
-    setBusy(true)
+    setSending(true)
     setError(null)
-    const form = new FormData()
-    const ext = { 'image/png': 'png', 'image/webp': 'webp' }[draft.photoType] ?? 'jpg'
-    form.append('photo', draft.photo, `photo.${ext}`)
-    form.append('data', new Blob([JSON.stringify(buildTestData(draft, Date.now(), clientInfo()))],
-      { type: 'application/json' }))
-    try {
-      const record = await api('/api/tests', { form })
-      await dbDelete('drafts', storageKey).catch(() => {})
-      navigate(`/records/${record.recordId}`, { replace: true, state: { justSubmitted: true } })
-    } catch (e) {
-      setError(e.offline
-        ? 'No connection. The test is kept on this phone: press Submit again when you have signal.'
-        : e.message)
-      setBusy(false)
+    const r = await submitTest(draft, user)
+    if (r.error) {
+      setError(r.error)
+      setSending(false)
+      return
     }
+    await dbDelete('drafts', storageKey).catch(() => {})
+    if (r.sent) navigate(`/records/${r.sent.recordId}`, { replace: true, state: { justSubmitted: true } })
+    else navigate('/outbox', { replace: true, state: { justSaved: true } })
   }
 
   const row = (label, value, step) => (
@@ -64,7 +50,7 @@ export default function ReviewStep({ draft, back, goTo, storageKey }) {
       <dt>{label}</dt>
       <dd>
         {value}
-        {step && <button type="button" className="link-button edit" onClick={() => goTo(step)}>Edit</button>}
+        {step && !sending && <button type="button" className="link-button edit" onClick={() => goTo(step)}>Edit</button>}
       </dd>
     </>
   )
@@ -93,11 +79,16 @@ export default function ReviewStep({ draft, back, goTo, storageKey }) {
         After you submit, the record is signed and can&apos;t be changed. Mistakes are fixed
         with a correction, which keeps the original.
       </p>
+      {sending && (
+        <p className="muted" role="status">
+          The test is saved on this phone. If this takes long, you can leave this screen: it is sent anyway.
+        </p>
+      )}
       <div className="actions">
-        <button type="button" className="button" onClick={back} disabled={busy}>Back</button>
+        <button type="button" className="button" onClick={back} disabled={sending}>Back</button>
         <button type="button" className="button button-primary" onClick={submit}
-          disabled={busy || missing.length > 0}>
-          {busy ? 'Analysing…' : 'Submit'}
+          disabled={sending || missing.length > 0}>
+          {sending ? 'Sending…' : 'Submit'}
         </button>
       </div>
     </section>

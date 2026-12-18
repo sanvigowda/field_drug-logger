@@ -251,6 +251,20 @@ public class RecordRepository {
                 .param("ids", recordIds).query(UUID.class).list();
     }
 
+    // ------------------------------------------------ never save a test twice
+
+    /** The TEST entry already saved for the id the phone gave this test. */
+    public Optional<TestRecord> findByClientTestId(UUID clientTestId) {
+        return jdbc.sql("SELECT " + columns("r.") + " FROM test_records r"
+                        + " JOIN test_submissions s ON s.record_id = r.record_id WHERE s.client_test_id = ?")
+                .param(clientTestId).query(this::map).optional();
+    }
+
+    public void insertSubmission(UUID clientTestId, UUID recordId) {
+        jdbc.sql("INSERT INTO test_submissions (client_test_id, record_id) VALUES (?, ?)")
+                .params(clientTestId, recordId).update();
+    }
+
     // ------------------------------------------------------- retry queue
 
     public record Pending(UUID recordId, Instant queuedAt, int attempts, Instant lastAttemptAt,

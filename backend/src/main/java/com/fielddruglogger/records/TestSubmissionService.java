@@ -4,8 +4,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -61,10 +64,39 @@ public class TestSubmissionService {
             Instant tReagentAdded, Instant captureTimestamp, Instant deviceSentAt,
             Double gpsLat, Double gpsLng, Double gpsAccuracyM,
             JsonNode deviceInfo, JsonNode roiHint,
-            String manualResult, String manualClass) {
+            String manualResult, String manualClass,
+            UUID clientTestId) {
     }
 
+    /**
+     * Saves a test once. If the phone sends the same test again (it never got
+     * our first answer), the record that was already saved is returned.
+     */
     public TestRecord submit(CurrentUser me, NewTest in, byte[] photo) {
+        Optional<TestRecord> saved = alreadySaved(me, in);
+        if (saved.isPresent()) {
+            return saved.get();
+        }
+        try {
+            return save(me, in, photo);
+        } catch (DuplicateKeyException e) {
+            // The same test arrived twice at the same moment; the other one was saved.
+            return alreadySaved(me, in).orElseThrow(() -> e);
+        }
+    }
+
+    private Optional<TestRecord> alreadySaved(CurrentUser me, NewTest in) {
+        if (in.clientTestId() == null) {
+            return Optional.empty();
+        }
+        Optional<TestRecord> found = records.findByClientTestId(in.clientTestId());
+        if (found.isPresent() && !found.get().operatorId.equals(me.id())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This test id is already in use");
+        }
+        return found;
+    }
+
+    private TestRecord save(CurrentUser me, NewTest in, byte[] photo) {
         // ---- 1. check the input (nothing is saved if anything is wrong)
         String contentType = ImageType.detect(photo);
         if (photo.length > MAX_PHOTO_BYTES) {
@@ -77,7 +109,7 @@ public class TestSubmissionService {
         if (in.kitExpiryDate() == null) {
             throw bad("kitExpiryDate is required");
         }
-        if (in.kitExpiryDate().isBefore(LocalDate.now(ZoneOffset.UTC))) {
+        if (in.kitExpiryDate().isBefore(testDate(in))) {
             throw bad("The kit expired on " + in.kitExpiryDate() + ". Use an in-date kit.");
         }
         Profile profile = profiles.findCurrent(ProfileService.normalizeId(in.profileId()))
@@ -144,6 +176,9 @@ public class TestSubmissionService {
             if (error != null) {
                 records.queuePending(saved.recordId, error);
             }
+            if (in.clientTestId() != null) {
+                records.insertSubmission(in.clientTestId(), saved.recordId);
+            }
             return saved;
         });
     }
@@ -199,6 +234,18 @@ public class TestSubmissionService {
             }
         }
         return info;
+    }
+
+    /**
+     * The day the test was done (UTC). A test made with no signal may arrive
+     * days later, and what matters is whether the kit was in date when it was
+     * used. Counted back from the server's clock, so a wrong phone clock
+     * doesn't matter.
+     */
+    private static LocalDate testDate(NewTest in) {
+        Duration delay = in.captureTimestamp() == null || in.deviceSentAt() == null
+                ? Duration.ZERO : Duration.between(in.captureTimestamp(), in.deviceSentAt());
+        return LocalDate.ofInstant(Instant.now().minus(delay.isNegative() ? Duration.ZERO : delay), ZoneOffset.UTC);
     }
 
     private static void checkGps(NewTest in) {

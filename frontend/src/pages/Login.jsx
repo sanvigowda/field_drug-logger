@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 
 import { useAuth } from '../hooks.js'
+import { useOutbox } from '../outbox/hooks.js'
 
 export default function Login() {
   const { user, login } = useAuth()
@@ -11,6 +12,8 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+
+  const waitingFor = [...new Set(useOutbox().map((i) => i.userName))]
 
   const goTo = location.state?.from ?? '/'
   if (user) return <Navigate to={goTo} replace />
@@ -56,6 +59,11 @@ export default function Login() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
+      {waitingFor.length > 0 && (
+        <p className="notice login-notice">
+          This phone has tests that aren&apos;t uploaded yet. They go up when the person who did them logs in: {waitingFor.join(', ')}.
+        </p>
+      )}
     </main>
   )
 }

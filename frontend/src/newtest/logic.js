@@ -140,6 +140,7 @@ export function buildTestData(draft, sentAtMs, client = {}) {
     gpsAccuracyM: draft.gps ? Math.round(draft.gps.accuracy * 10) / 10 : null,
     deviceInfo: { ...client, profileVersionSeen: p.version, gps: draft.gps ? 'fix' : (draft.gpsProblem ?? 'none') },
     roiHint: p.mode === 'STRIP' ? draft.roiHint : null,
+    clientTestId: draft.testId,
     manualResult: p.mode === 'INSTRUMENT' ? draft.manualResult : null,
     manualClass: p.mode === 'INSTRUMENT' ? (draft.manualClass?.trim() || null) : null,
   }
@@ -150,7 +151,9 @@ export function missingForSubmit(draft) {
   const p = draft.profile
   const missing = []
   if (!p) return ['kit']
-  if (Object.keys(checkDetails(draft)).length) missing.push('details')
+  // The kit had to be in date when it was used, not when this is sent.
+  const testedMs = draft.captureTimestamp ? Date.parse(draft.captureTimestamp) : Date.now()
+  if (Object.keys(checkDetails(draft, testedMs)).length) missing.push('details')
   if (hasTimer(p) && !draft.tReagentAdded) missing.push('reagent timer')
   if (!draft.photo || !draft.captureTimestamp) missing.push('photo')
   if (p.mode === 'STRIP' && !draft.roiHint) missing.push('strip box')

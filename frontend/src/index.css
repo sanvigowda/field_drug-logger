@@ -288,3 +288,9 @@ summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; 
 .timeline > li:last-child { border-color: var(--accent); }
 .timeline p { margin: 6px 0 0; }
 .changes { list-style: none; margin: 6px 0; padding: 0; overflow-wrap: anywhere; }
+
+/* ---- Tests saved on the phone ---- */
+a.banner { display: block; width: calc(100% - 32px); text-decoration: none; }
+.banner-bad { background: var(--bad-bg); color: var(--bad); }
+.outbox-item { display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
+.login-notice { margin-top: 16px; }

@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -370,6 +371,52 @@ class RecordTests extends ApiTestBase {
                 .andExpect(status().isCreated()));
         assertThat((String) JsonPath.read(fix, "$.resultSource")).isEqualTo("MANUAL");
         assertThat((String) JsonPath.read(fix, "$.result")).isEqualTo("NEGATIVE");
+    }
+
+    // -------------------------------------------------------- offline mode
+
+    @Test
+    void theSameTestSentAgainIsSavedOnlyOnce() throws Exception {
+        String token = operatorToken();
+        Map<String, String> sameId = Map.of("clientTestId", "\"" + UUID.randomUUID() + "\"");
+        String first = submit(token, sameId);
+        long entries = count();
+        assertThat(id(submit(token, sameId))).isEqualTo(id(first));
+        assertThat(count()).isEqualTo(entries);
+
+        // Someone else can't use the id to read this test.
+        submitRaw(operatorToken(), jpeg(), data(sameId)).andExpect(status().isConflict());
+    }
+
+    @Test
+    void theSameTestSentTwiceAtOnceIsSavedOnlyOnce() throws Exception {
+        String token = operatorToken();
+        Map<String, String> sameId = Map.of("clientTestId", "\"" + UUID.randomUUID() + "\"");
+        long entries = count();
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+            var sends = new java.util.ArrayList<java.util.concurrent.Future<String>>();
+            for (int i = 0; i < 4; i++) {
+                sends.add(pool.submit(() -> id(submit(token, sameId))));
+            }
+            Set<String> ids = new java.util.HashSet<>();
+            for (var s : sends) {
+                ids.add(s.get());
+            }
+            assertThat(ids).hasSize(1);
+        }
+        assertThat(count()).isEqualTo(entries + 1);
+    }
+
+    @Test
+    void aLateUploadIsJudgedByTheDayOfTheTest() throws Exception {
+        String token = operatorToken();
+        Instant now = Instant.now();
+        Instant taken = now.minus(java.time.Duration.ofDays(3));
+        String expiredYesterday = "\"" + java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(1) + "\"";
+        submit(token, Map.of("kitExpiryDate", expiredYesterday,
+                "tReagentAdded", "\"" + taken.minusSeconds(30) + "\"", "captureTimestamp", "\"" + taken + "\""));
+        // The same kit used today is refused.
+        submitRaw(token, jpeg(), data(Map.of("kitExpiryDate", expiredYesterday))).andExpect(status().isBadRequest());
     }
 
     // ----------------------------------------------------- names and paging

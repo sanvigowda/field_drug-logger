@@ -6,6 +6,7 @@ import { useAuth } from '../hooks.js'
 const TILES = [
   { to: '/tests/new', title: 'New test', text: 'Run a kit, photograph it, get a result', primary: true },
   { to: '/history', title: 'History', text: 'Find tests, see corrections' },
+  { to: '/outbox', title: 'Saved on this phone', text: 'Tests waiting for a connection' },
   { to: '/verify', title: 'Verify records', text: 'Check nothing has been changed', roles: ['SUPERVISOR', 'ADMIN'] },
   { to: '/admin/users', title: 'Users', text: 'Accounts and roles', roles: ['ADMIN'] },
   { to: '/admin/profiles', title: 'Test kits', text: 'Kit profiles and versions', roles: ['ADMIN'] },

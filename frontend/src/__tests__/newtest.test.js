@@ -93,7 +93,7 @@ describe('details', () => {
 
 describe('submission', () => {
   const draft = {
-    profile: colour, ...details,
+    testId: 'test-1', profile: colour, ...details,
     tReagentAdded: '2026-12-06T10:00:00.000Z', captureTimestamp: '2026-12-06T10:00:30.000Z',
     photo: {}, gps: { lat: 12.97, lng: 77.59, accuracy: 8.26, at: T0 },
     roiHint: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 },
@@ -104,7 +104,7 @@ describe('submission', () => {
     expect(d).toMatchObject({
       profileId: 'DEMO-COLOUR', caseRef: 'FIR 1/2026', deviceSentAt: '2026-12-06T10:00:40.000Z',
       gpsLat: 12.97, gpsLng: 77.59, gpsAccuracyM: 8.3,
-      roiHint: null, manualResult: null,
+      roiHint: null, manualResult: null, clientTestId: 'test-1',
     })
     expect(d.deviceInfo).toMatchObject({ app: 'fdl-web', gps: 'fix' })
   })
@@ -123,6 +123,9 @@ describe('submission', () => {
 
   it('lists what is still missing', () => {
     expect(missingForSubmit(draft)).toEqual([])
+    // In date when used, even if it is sent after the kit expired.
+    const old = { ...draft, kitExpiryDate: '2020-01-31', captureTimestamp: '2020-01-15T10:00:00.000Z' }
+    expect(missingForSubmit(old)).toEqual([])
     expect(missingForSubmit({ ...draft, photo: null })).toEqual(['photo'])
     expect(missingForSubmit({ ...draft, profile: { ...colour, mode: 'STRIP' }, roiHint: null })).toEqual(['strip box'])
     expect(missingForSubmit({ ...draft, tReagentAdded: null })).toEqual(['reagent timer'])

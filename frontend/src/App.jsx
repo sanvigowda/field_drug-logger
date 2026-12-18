@@ -7,6 +7,7 @@ import Account from './pages/Account.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
+import Outbox from './outbox/Outbox.jsx'
 import RecordView from './pages/RecordView.jsx'
 import Correct from './history/Correct.jsx'
 import History from './history/History.jsx'
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/tests/new" element={<RequireAuth><NewTest /></RequireAuth>} />
             <Route path="/records/:id" element={<RequireAuth><RecordView /></RequireAuth>} />
             <Route path="/records/:id/correct" element={<RequireAuth><Correct /></RequireAuth>} />
+            <Route path="/outbox" element={<RequireAuth><Outbox /></RequireAuth>} />
             <Route path="/history" element={<RequireAuth><History /></RequireAuth>} />
             <Route path="/verify" element={<RequireAuth roles={SUPERVISORS}><ComingSoon title="Verify records" piece={5} /></RequireAuth>} />
             <Route path="/admin/users" element={<RequireAuth roles={ADMINS}><ComingSoon title="Users" piece={5} /></RequireAuth>} />

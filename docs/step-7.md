@@ -7,8 +7,8 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 | 1 | Login, app frame, home, my account | **Done 2026-12-06** |
 | 2 | New test: kit → details → reagent timer → camera → strip box → submit, result screen | **Done 2026-12-06** |
 | 3 | History, test timeline, corrections | **Done 2026-12-18** |
-| 4 | Offline mode: installable app, tests saved on the phone, auto-upload | Next |
-| 5 | Supervisor (verify) and admin (users, kits) screens | |
+| 4 | Offline mode: installable app, tests saved on the phone, auto-upload | **Done 2026-12-18** |
+| 5 | Supervisor (verify) and admin (users, kits) screens | Next |
 
 ## Decisions (PROJECT_CONTEXT 41-47)
 
@@ -20,6 +20,58 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 | 44 | GPS | Optional: shown with accuracy; with no fix the test is still saved, marked "no location". |
 | 45 | Testing on a phone | Dev server on HTTPS with a self-signed certificate. |
 | 46 | No signal | Tests saved on the phone and uploaded when the signal returns, under the same operator. |
+
+## Piece 4: offline mode
+
+| File | What it does |
+|---|---|
+| `frontend/src/outbox/outbox.js` | The outbox: save on the phone, send, retry, refused tests |
+| `frontend/src/outbox/hooks.js` | Sends waiting tests on login, when the signal returns, and while the app is open |
+| `frontend/src/outbox/Outbox.jsx` | "Saved on this phone": waiting, refused, and just-uploaded tests |
+| `frontend/src/newtest/kits.js` | Keeps a copy of the kit list on the phone |
+| `frontend/pwa/sw.js`, `scripts/pwa-plugin.js` | Service worker: the app itself is kept on the phone. Made by `npm run build` |
+| `frontend/public/manifest.webmanifest`, icons | Lets the phone install it as an app |
+| `V9__test_submissions.sql`, `TestSubmissionService.java` | The server recognises a test it already has |
+
+How a submit works:
+
+```
+Submit --> saved in the outbox --> sent --> server has it: removed from the phone, result shown
+                                    |----> no connection / server problem: stays, tried again by itself
+                                    '----> refused (e.g. 400, 409): back to the operator with the reason
+```
+
+- **Never lost, never doubled.** Every test gets its own id (`clientTestId`) on
+  the phone. If the server saved a test but its reply got lost, sending it again
+  returns the same record. The id is in `test_submissions`, outside the signed entry.
+- **Retries:** at once when the signal returns, else after 30 s, 1, 2, 4... up to 10 minutes.
+- **Only under the same operator's login.** The server takes the operator from
+  the login, so another person's login never sends your tests. Logging out warns
+  about them, and the login page says whose tests are waiting.
+- **Refused later** (e.g. the kit was switched off meanwhile): "Open and fix" puts
+  it back in the steps; "Delete" asks first. Waiting tests can't be deleted.
+- **Kit expiry is judged on the day of the test**, not the day of the upload
+  (`captureTimestamp`, corrected by the phone clock's error).
+- **The service worker never stores `/api` replies**, so no records end up in a cache.
+
+Limits:
+
+- Uploading needs the app to be open; phones don't let a closed web app send for long.
+- Opening the app with no signal needs a trusted certificate. With the
+  self-signed development certificate, phones refuse the service worker, so this
+  part works on a phone only after Step 8. Saving and retrying work already,
+  as long as the page stays open.
+- Photos waiting on the phone are not encrypted beyond the phone's own lock.
+
+### How it was checked
+
+- Backend: 74 tests (3 new: same test sent again and by another operator, four
+  copies at once, late upload after the kit expired). Frontend: 36 logic tests.
+- End to end with the built app in headless Edge, on a throwaway database: 21/21.
+  Offline submit, automatic upload once, lost reply then retry gives one record,
+  refused now and refused later, 503, another operator's login, and the app
+  opening with the web server stopped. That last check first failed: the
+  server's `Vary` header stopped cached files from matching (fixed with `ignoreVary`).
 
 ## Piece 3: history, timeline, corrections
 

@@ -15,6 +15,7 @@ import StripBoxStep from './StripBoxStep.jsx'
 import TestStep from './TestStep.jsx'
 
 const newDraft = () => ({
+  testId: crypto.randomUUID(), // lets the server recognise a repeat (outbox)
   step: 'kit',
   startedAt: new Date().toISOString(),
   profile: null,
@@ -31,12 +32,19 @@ export default function NewTest() {
   const key = `draft-${user.id}`
   const [draft, setDraft] = useState(null)
   const [storageError, setStorageError] = useState(null)
+  const [sending, setSending] = useState(false) // the outbox has it: stop saving the draft
 
   // Load an unfinished test, or start a new one.
   useEffect(() => {
     let cancelled = false
-    dbGet('drafts', key)
-      .then((saved) => !cancelled && setDraft(saved ?? newDraft()))
+    const load = async () => {
+      const saved = await dbGet('drafts', key)
+      // Closed while it was being sent: the outbox has it now.
+      if (!saved || (saved.testId && await dbGet('outbox', saved.testId))) return newDraft()
+      return { ...saved, testId: saved.testId ?? crypto.randomUUID() }
+    }
+    load()
+      .then((d) => !cancelled && setDraft(d))
       .catch(() => {
         if (cancelled) return
         setStorageError('This browser can\'t save the test on the phone (private mode?). Keep this screen open until you submit.')
@@ -49,15 +57,15 @@ export default function NewTest() {
 
   // Save after every change.
   useEffect(() => {
-    if (draft) dbPut('drafts', draft, key).catch(() => {})
-  }, [draft, key])
+    if (draft && !sending) dbPut('drafts', draft, key).catch(() => {})
+  }, [draft, key, sending])
 
   const update = useCallback((patch) => {
     setDraft((d) => ({ ...d, ...(typeof patch === 'function' ? patch(d) : patch) }))
   }, [])
 
   useGeolocation(
-    Boolean(draft),
+    Boolean(draft) && !sending,
     (fix) => update((d) => ({ gps: betterFix(d.gps, fix), gpsProblem: null })),
     (problem) => update((d) => (d.gps ? {} : { gpsProblem: problem })),
   )
@@ -86,7 +94,7 @@ export default function NewTest() {
     <main className="page">
       <div className="row-between">
         <BackLink />
-        {(draft.profile || draft.caseRef) && (
+        {(draft.profile || draft.caseRef) && !sending && (
           <button type="button" className="link-button danger" onClick={discard}>Discard test</button>
         )}
       </div>
@@ -106,7 +114,7 @@ export default function NewTest() {
       {draft.step === 'test' && <TestStep {...props} />}
       {draft.step === 'box' && <StripBoxStep {...props} />}
       {draft.step === 'manual' && <ManualStep {...props} />}
-      {draft.step === 'review' && <ReviewStep {...props} storageKey={key} goTo={go} />}
+      {draft.step === 'review' && <ReviewStep {...props} storageKey={key} goTo={go} sending={sending} setSending={setSending} />}
     </main>
   )
 }

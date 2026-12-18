@@ -49,8 +49,12 @@ The `data` part of `POST /api/tests` looks like this:
   "tReagentAdded": "...Z", "captureTimestamp": "...Z", "deviceSentAt": "...Z",
   "gpsLat": 12.97, "gpsLng": 77.59, "gpsAccuracyM": 8,
   "deviceInfo": { ... }, "roiHint": { "x":0.4, "y":0.5, "w":0.1, "h":0.1 },
-  "manualResult": "NEGATIVE", "manualClass": null }
+  "manualResult": "NEGATIVE", "manualClass": null,
+  "clientTestId": "<uuid made on the phone>" }
 ```
+
+`clientTestId` is optional (added in Step 7): sending the same test again with the
+same id returns the record already saved.
 
 `manualResult` and `manualClass` are only for INSTRUMENT profiles.
 
