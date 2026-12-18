@@ -1,0 +1,45 @@
+# The only part of the system the internet can reach.
+#
+# SITE_ADDRESS decides how it is served:
+#   myname.duckdns.org   Caddy gets a real certificate by itself and renews it
+#   localhost            a self-made certificate, for trying it on the laptop
+#   :80                  plain HTTP, behind a tunnel that does the HTTPS
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		# Browsers must always use HTTPS for this site.
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=()"
+		# Only our own scripts, styles and images; no other site may frame us.
+		# blob: and data: are for photos shown before they are uploaded.
+		Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 17MB
+		}
+		reverse_proxy backend:8080
+	}
+
+	# Built files have a hash in their name, so they never change.
+	handle /assets/* {
+		root * /srv
+		@exists file
+		header @exists Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Everything else: a file if there is one, otherwise the app itself.
+	# no-cache = ask every time, so phones notice a new version (sw.js).
+	handle {
+		root * /srv
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

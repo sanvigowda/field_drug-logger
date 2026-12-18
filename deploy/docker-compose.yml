@@ -1,0 +1,104 @@
+# Production: the whole system on one server.
+#
+#   internet --443--> web (Caddy) --> backend --> cv-service
+#                                        '------> postgres
+#
+# Only `web` has open ports. The other three sit on an internal network that
+# can't be reached from outside and can't reach the internet itself.
+#
+# From the repo root:
+#   docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
+
+name: ${COMPOSE_PROJECT:-fdl}
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: # keep logs from filling the disk
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  web:
+    <<: *common
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data # the certificate: keep it, issuing is rate-limited
+    networks: [front]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  backend:
+    <<: *common
+    build: ../backend
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_APP_USER: ${DB_APP_USER}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      CV_SERVICE_URL: http://cv-service:8000
+      BACKEND_PORT: 8080
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SIGNING_KEY_DIR: /keys
+    volumes:
+      - signing_keys:/keys
+    networks: [front, inside]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /api/health HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200'"] # this image has no curl
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  cv-service:
+    <<: *common
+    build: ../cv-service
+    networks: [inside]
+    mem_limit: 1g
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    <<: *common
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [inside]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+networks:
+  front:
+  inside:
+    internal: true
+
+volumes:
+  pgdata:
+  signing_keys:
+  caddy_data:

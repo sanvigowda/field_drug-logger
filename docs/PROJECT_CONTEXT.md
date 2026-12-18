@@ -22,7 +22,7 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 
 **Scope limit:** Prototype only, not forensically certified. A lab test is still the legal standard.
 
-**Deadline:** ~2026-12-12 (moved on 2026-12-06). **Full scope, no cuts.**
+**Deadline:** 2026-12-30 (moved on 2026-12-18). **Full scope, no cuts.**
 
 ---
 
@@ -121,6 +121,8 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 55. **Service worker (2026-12-18):** written by hand, made by the build, keeps only the app's own files and never `/api` replies. Step 8 must serve `sw.js` with `Cache-Control: no-cache`.
 56. **Verify remembers its last good result on the phone (2026-12-18)**, to notice newest entries being removed, which the chain alone can't show.
 57. **Kit definitions are edited as JSON (2026-12-18)** with colour previews; the server's checks decide what can be published.
+58. **Hosting (2026-12-18):** Azure for Students is the main server; the same set on the laptop, through Tailscale Funnel, is the backup for demo day.
+59. **Production (2026-12-18):** four containers, only Caddy public; the server makes its own secrets; nightly backups of the database and the signing key, kept 14 days.
 
 ---
 
@@ -196,7 +198,7 @@ The full request/response as built (with `card_id`, `correction_matrix`, `roi_mm
 | 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | **Done 2026-12-06** ([step-5.md](step-5.md)) |
 | 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | **Done 2026-12-06** ([step-6.md](step-6.md)) |
 | 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **Done 2026-12-18**, except trying it on a real phone ([step-7.md](step-7.md)) |
-| 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | Later (**key learning goal**) |
+| 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | **In progress**: packaged and tested on the laptop; Azure server next ([step-8.md](step-8.md)) (**key learning goal**) |
 | 9 | Testing & handover: unit tests, Postman collection, demo data, docs | Not started |
 
 How we work: before building each step, go through it together and answer that step's questions. Each step gets a `docs/step-N.md` (what was built, why, how to test it).
@@ -210,10 +212,10 @@ backend/  cv-service/  frontend/  db/  deploy/  docs/  .env.example  README.md
 
 ## 9. Open questions
 
-- [ ] Server provider (decide at Step 8)
+- [x] Server provider: Azure for Students (2026-12-18)
 - [x] Reference colour card design (Step 4): FDL-CARD-1, decision 31
 - [ ] Real kit data: colour charts, read-time windows from the leaflets, sample photos (positive, negative, blank). Needed before results mean anything.
-- [ ] What's due: live demo / report / viva?
+- [x] What's due: a live demo (2026-12-18)
 
 ---
 
