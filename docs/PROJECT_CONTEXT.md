@@ -35,7 +35,7 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 - [x] Timestamp and GPS capture
 - [x] SHA-256 hash of the original image
 - [x] Digitally signed, tamper-evident records
-- [x] Searchable test history (API; screens in Step 7)
+- [x] Searchable test history
 
 ---
 
@@ -111,6 +111,10 @@ A **mobile-first web app** that makes field colour-test drug kits **objective an
 45. **Dev runs on HTTPS (2026-12-06)** with a self-signed certificate (`@vitejs/plugin-basic-ssl`), so a phone on the same Wi-Fi can use the camera and GPS. The real certificate comes in Step 8.
 46. **Offline mode (2026-12-06):** the app is a PWA; finished tests made with no signal are stored on the phone (IndexedDB) and uploaded automatically when the connection returns, only under the same operator's login.
 47. **Frontend stack:** React Router 7 for screens; Vitest for logic tests (`npm test`); screens are checked in a real browser and on a phone.
+48. **Names in API replies (2026-12-18):** records carry `operatorName` (who made the entry) and `testedByName` (who ran the test). They are looked up for display and are not part of the signed record.
+49. **History (2026-12-18):** one row per test with its newest result and a CORRECTED tag; 20 at a time with "Load more"; date filters are whole Indian days.
+50. **Corrections are checked before saving (2026-12-18):** the app shows old value → new value first, because a saved correction can't be deleted.
+51. **Look (2026-12-18), applied after all screens are built:** purple main colour, no pink; frosted glass on the login screen only; light and dark themes both stay.
 
 ---
 
@@ -185,7 +189,7 @@ The full request/response as built (with `card_id`, `correction_matrix`, `roi_mm
 | 4 | Reference colour card: printable ArUco markers + colour patches | **Done 2026-12-06** ([step-4.md](step-4.md)) |
 | 5 | CV service: card detection, colour correction, ΔE2000, rules, strip reading | **Done 2026-12-06** ([step-5.md](step-5.md)) |
 | 6 | Backend core: create-test flow, SHA-256, hash chain, Ed25519 signing, verify, search | **Done 2026-12-06** ([step-6.md](step-6.md)) |
-| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **In progress**: pieces 1-2/5 (login, app frame, new-test steps) done ([step-7.md](step-7.md)) |
+| 7 | Frontend: login, test wizard + timer + camera + GPS, result, history, admin | **In progress**: pieces 1-3/5 (login, app frame, new-test steps, history and corrections) done ([step-7.md](step-7.md)) |
 | 8 | Deployment: Docker images, Compose, Caddy HTTPS, domain, hosting, backups | Later (**key learning goal**) |
 | 9 | Testing & handover: unit tests, Postman collection, demo data, docs | Not started |
 

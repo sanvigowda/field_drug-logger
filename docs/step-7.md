@@ -6,8 +6,8 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 |---|---|---|
 | 1 | Login, app frame, home, my account | **Done 2026-12-06** |
 | 2 | New test: kit → details → reagent timer → camera → strip box → submit, result screen | **Done 2026-12-06** |
-| 3 | History, test timeline, corrections | Next |
-| 4 | Offline mode: installable app, tests saved on the phone, auto-upload | |
+| 3 | History, test timeline, corrections | **Done 2026-12-18** |
+| 4 | Offline mode: installable app, tests saved on the phone, auto-upload | Next |
 | 5 | Supervisor (verify) and admin (users, kits) screens | |
 
 ## Decisions (PROJECT_CONTEXT 41-47)
@@ -20,6 +20,43 @@ _Started 2026-12-06. Built in five pieces, each committed and tried on a phone._
 | 44 | GPS | Optional: shown with accuracy; with no fix the test is still saved, marked "no location". |
 | 45 | Testing on a phone | Dev server on HTTPS with a self-signed certificate. |
 | 46 | No signal | Tests saved on the phone and uploaded when the signal returns, under the same operator. |
+
+## Piece 3: history, timeline, corrections
+
+| File (in `frontend/src/`) | What it does |
+|---|---|
+| `history/logic.js` | The rules, as plain tested functions: search query, paging, what changed, correction checks, timeline rows |
+| `history/History.jsx` | Search by case, result, kit and dates; one row per test; "Load more" |
+| `history/Timeline.jsx` | "What happened": each entry with who, when, why, and old value → new value |
+| `history/Correct.jsx` | The correction form, then a before → after check, then save |
+| `pages/RecordView.jsx` | Now also shows who tested, the timeline, and "Correct this test" |
+
+Backend (`records/RecordController.java`, `RecordRepository.java`): replies
+carry `operatorName` and `testedByName`, and the search says `hasMore`. The
+names are added on the way out; the stored, signed entries are unchanged.
+
+Details worth knowing:
+
+- **The filters are in the address**, so going back from a test keeps the search.
+- **Dates are whole Indian days**, including the last one.
+- **Only what changed is sent.** Sending a result marks it as entered by hand,
+  so an untouched result is never sent.
+- **Two people correcting the same test:** the second is refused (409) with a
+  message to look at the newest version first. Nothing is overwritten.
+- **A late analysis is shown as "Automatic"**, because no person made that entry.
+- **If automatic analysis gave up** (the CV service refused the photo), the
+  result page says so instead of waiting for ever.
+- The kit filter lists the kits that are switched on. Old tests of a
+  switched-off kit still appear in the list, under the kit's ID.
+
+### How it was checked
+
+- `npm test`: 33 logic tests (8 new). Backend: 71 tests (2 new: names without
+  touching the signed record, and paging).
+- End to end in headless Edge (phone size) on a throwaway database with the
+  real backend and CV service: 22/22 checks, covering 22 tests over two pages,
+  every filter, an operator's and an admin's correction, a clash between two
+  people, and the chain still verifying afterwards.
 
 ## Piece 2: the new-test steps
 

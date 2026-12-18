@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -62,7 +63,7 @@ public class RecordController {
     public ObjectNode submit(@AuthenticationPrincipal CurrentUser me,
                              @RequestPart("photo") MultipartFile photo,
                              @RequestPart("data") TestSubmissionService.NewTest data) throws IOException {
-        return view(submissions.submit(me, data, photo.getBytes()), false);
+        return viewOne(submissions.submit(me, data, photo.getBytes()), false);
     }
 
     // ------------------------------------------------------------ history
@@ -82,24 +83,24 @@ public class RecordController {
         int pageNo = Math.max(page, 0);
         var filter = new RecordRepository.SearchFilter(blank(caseRef), blank(profileId), blank(result),
                 operatorId, from, to, RecordAccess.seesEverything(me) ? null : me.id(), latestOnly);
-        List<TestRecord> found = records.search(filter, pageSize, pageNo * pageSize);
-        Set<UUID> amended = Set.copyOf(records.amendedAmong(found.stream().map(r -> r.recordId).toList()));
+        // One extra row tells us whether there is another page.
+        List<TestRecord> rows = records.search(filter, pageSize + 1, pageNo * pageSize);
+        List<TestRecord> found = rows.subList(0, Math.min(rows.size(), pageSize));
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("page", pageNo);
         out.put("size", pageSize);
-        out.put("items", found.stream().map(r -> {
-            ObjectNode v = view(r, amended.contains(r.recordId));
-            v.remove("cvOutput");                    // details are in GET /api/records/{id}
-            return v;
-        }).toList());
+        out.put("hasMore", rows.size() > pageSize);
+        List<ObjectNode> items = views(found);
+        items.forEach(v -> v.remove("cvOutput"));    // details are in GET /api/records/{id}
+        out.put("items", items);
         return out;
     }
 
     @GetMapping("/api/records/{id}")
     public ObjectNode get(@AuthenticationPrincipal CurrentUser me, @PathVariable UUID id) {
         TestRecord r = access.load(me, id);
-        return view(r, !records.amendedAmong(List.of(r.recordId)).isEmpty());
+        return viewOne(r, !records.amendedAmong(List.of(r.recordId)).isEmpty());
     }
 
     /** Every entry of the test (original, corrections, analysis), oldest first, plus the retry status if queued. */
@@ -107,10 +108,9 @@ public class RecordController {
     public Map<String, Object> history(@AuthenticationPrincipal CurrentUser me, @PathVariable UUID id) {
         TestRecord r = access.load(me, id);
         List<TestRecord> entries = records.history(r.rootRecordId);
-        Set<UUID> amended = Set.copyOf(records.amendedAmong(entries.stream().map(e -> e.recordId).toList()));
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("testId", r.rootRecordId);
-        out.put("entries", entries.stream().map(e -> view(e, amended.contains(e.recordId))).toList());
+        out.put("entries", views(entries));
         out.put("pendingAnalysis", records.pending(r.rootRecordId).orElse(null));
         return out;
     }
@@ -133,7 +133,7 @@ public class RecordController {
     @ResponseStatus(HttpStatus.CREATED)
     public ObjectNode correct(@AuthenticationPrincipal CurrentUser me, @PathVariable UUID id,
                               @RequestBody CorrectionService.Correction body) {
-        return view(corrections.correct(me, id, body), false);
+        return viewOne(corrections.correct(me, id, body), false);
     }
 
     // ------------------------------------------------------- verification
@@ -163,9 +163,29 @@ public class RecordController {
 
     // ------------------------------------------------------------ helpers
 
-    private ObjectNode view(TestRecord r, boolean amended) {
+    private List<ObjectNode> views(List<TestRecord> entries) {
+        List<UUID> ids = entries.stream().map(e -> e.recordId).toList();
+        Set<UUID> amended = Set.copyOf(records.amendedAmong(ids));
+        Map<UUID, RecordRepository.People> people = people(ids);
+        return entries.stream().map(e -> view(e, amended.contains(e.recordId), people)).toList();
+    }
+
+    private ObjectNode viewOne(TestRecord r, boolean amended) {
+        return view(r, amended, people(List.of(r.recordId)));
+    }
+
+    private Map<UUID, RecordRepository.People> people(List<UUID> ids) {
+        return records.peopleFor(ids).stream()
+                .collect(Collectors.toMap(RecordRepository.People::recordId, p -> p));
+    }
+
+    /** The stored entry plus display-only fields (amended, operatorName, testedByName), which are not signed. */
+    private ObjectNode view(TestRecord r, boolean amended, Map<UUID, RecordRepository.People> people) {
         ObjectNode v = json.valueToTree(r);
         v.put("amended", amended);
+        RecordRepository.People p = people.get(r.recordId);
+        v.put("operatorName", p == null ? null : p.operatorName());
+        v.put("testedByName", p == null ? null : p.testedByName());
         return v;
     }
 

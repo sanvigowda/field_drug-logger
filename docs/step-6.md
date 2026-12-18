@@ -31,7 +31,7 @@ the whole history at any time.
 | Method | Path | Who | What |
 |---|---|---|---|
 | POST | `/api/tests` | logged in | Submit a test: multipart with `photo` (file) and `data` (JSON) |
-| GET | `/api/records` | logged in | Search: `caseRef, profileId, result, operatorId, from, to, latestOnly (default true), page, size` |
+| GET | `/api/records` | logged in | Search: `caseRef, profileId, result, operatorId, from, to, latestOnly (default true), page, size`. The reply has `items` and `hasMore` |
 | GET | `/api/records/{id}` | owner / sup / admin | One entry |
 | GET | `/api/records/{id}/history` | owner / sup / admin | All entries of that test, plus retry status |
 | GET | `/api/records/{id}/image` | owner / sup / admin | The original photo, byte for byte (`X-Content-SHA256` header) |

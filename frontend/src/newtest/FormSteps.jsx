@@ -98,7 +98,7 @@ export function KitStep({ draft, update }) {
 
 // ---------------------------------------------------------------- details
 
-function Field({ label, error, children, hint }) {
+export function Field({ label, error, children, hint }) {
   return (
     <label className="field">
       <span>{label}</span>

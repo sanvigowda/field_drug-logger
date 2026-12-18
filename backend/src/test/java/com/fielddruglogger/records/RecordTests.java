@@ -372,6 +372,40 @@ class RecordTests extends ApiTestBase {
         assertThat((String) JsonPath.read(fix, "$.result")).isEqualTo("NEGATIVE");
     }
 
+    // ----------------------------------------------------- names and paging
+
+    @Test
+    void historyNamesWhoDidWhatWithoutTouchingTheSignedRecord() throws Exception {
+        String token = operatorToken();
+        String original = submit(token);
+        String fix = body(postJson("/api/records/" + id(original) + "/corrections", supervisorToken(),
+                "{\"reason\":\"Seal misread\",\"sampleId\":\"SEAL-8\"}").andExpect(status().isCreated()));
+
+        String history = body(getWithToken("/api/records/" + id(fix) + "/history", token));
+        assertThat((List<String>) JsonPath.read(history, "$.entries[*].operatorName"))
+                .containsExactly("Test OPERATOR", "Test SUPERVISOR");
+        assertThat((List<String>) JsonPath.read(history, "$.entries[*].testedByName"))
+                .containsExactly("Test OPERATOR", "Test OPERATOR");
+        String check = body(getWithToken("/api/records/" + id(fix) + "/verify", supervisorToken()));
+        assertThat((Boolean) JsonPath.read(check, "$.ok")).isTrue();
+    }
+
+    @Test
+    void searchSaysWhetherThereIsAnotherPage() throws Exception {
+        String token = operatorToken();              // a new operator sees only these three
+        for (int i = 0; i < 3; i++) {
+            submit(token);
+        }
+        String first = body(getWithToken("/api/records?size=2", token));
+        assertThat((List<?>) JsonPath.read(first, "$.items")).hasSize(2);
+        assertThat((Boolean) JsonPath.read(first, "$.hasMore")).isTrue();
+        String second = body(getWithToken("/api/records?size=2&page=1", token));
+        assertThat((List<?>) JsonPath.read(second, "$.items")).hasSize(1);
+        assertThat((Boolean) JsonPath.read(second, "$.hasMore")).isFalse();
+        String exact = body(getWithToken("/api/records?size=3", token));
+        assertThat((Boolean) JsonPath.read(exact, "$.hasMore")).isFalse();
+    }
+
     // --------------------------------------------------------------- access
 
     @Test

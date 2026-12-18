@@ -276,3 +276,15 @@ p { margin: 0 0 12px; }
 .panels { width: 100%; border-collapse: collapse; }
 .panels th, .panels td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
 .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: middle; border: 1px solid var(--border); }
+
+/* ---- History, timeline, corrections ---- */
+.test-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.test-list .choice { text-decoration: none; overflow-wrap: anywhere; }
+.result-chip { flex: none; font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+.tag-corrected { border: 1px solid var(--accent); color: var(--accent); }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
+.timeline { list-style: none; margin: 0; display: grid; gap: 16px; }
+.timeline > li { border-left: 4px solid var(--border); padding-left: 12px; overflow-wrap: anywhere; }
+.timeline > li:last-child { border-color: var(--accent); }
+.timeline p { margin: 6px 0 0; }
+.changes { list-style: none; margin: 6px 0; padding: 0; overflow-wrap: anywhere; }

@@ -1,12 +1,13 @@
 // One test's result. Shows the newest entry of the test (after any late
 // analysis or correction); a PENDING result is re-checked every 15 s.
-// The full timeline and corrections come in Step 7, piece 3.
+// Below it: everything that happened to the test, and the way to correct it.
 
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 
 import { api } from '../api.js'
 import BackLink from '../components/BackLink.jsx'
+import Timeline from '../history/Timeline.jsx'
 import { formatDateTime, formatSeconds } from '../format.js'
 import { useBlobUrl } from '../newtest/hooks.js'
 import { Tags } from '../newtest/FormSteps.jsx'
@@ -27,6 +28,9 @@ export default function RecordView() {
   const latest = entries[entries.length - 1]
   const original = entries[0]
   const pending = latest?.result === 'PENDING'
+  // The queue gave up (e.g. the photo was refused): the result won't come by itself.
+  const gaveUp = pending && history.pendingAnalysis?.completedAt ? history.pendingAnalysis : null
+  const waiting = pending && !gaveUp
 
   useEffect(() => {
     let cancelled = false
@@ -41,12 +45,12 @@ export default function RecordView() {
 
   // Wait for the late analysis while the result is PENDING.
   useEffect(() => {
-    if (!pending) return undefined
+    if (!waiting) return undefined
     const t = setInterval(() => {
       api(`/api/records/${id}/history`).then(setHistory).catch(() => {})
     }, POLL_MS)
     return () => clearInterval(t)
-  }, [id, pending])
+  }, [id, waiting])
 
   const profileKey = latest ? `${latest.profileId}/${latest.profileVersion}` : null
   useEffect(() => {
@@ -65,11 +69,14 @@ export default function RecordView() {
     }
   }, [id])
 
+  const from = location.state?.from
+  const back = from ? <BackLink to={from} label="History" /> : <BackLink />
+
   if (error) {
-    return <main className="page"><BackLink /><h1>Test</h1><p className="error">{error}</p></main>
+    return <main className="page">{back}<h1>Test</h1><p className="error">{error}</p></main>
   }
   if (!latest) {
-    return <main className="page"><BackLink /><p className="muted">Loading…</p></main>
+    return <main className="page">{back}<p className="muted">Loading…</p></main>
   }
 
   const tags = profileTags(profile)
@@ -81,13 +88,16 @@ export default function RecordView() {
 
   return (
     <main className="page stack">
-      <BackLink />
+      {back}
+      {location.state?.justCorrected && (
+        <p className="success" role="status">Correction saved and signed as record #{latest.seq}.</p>
+      )}
       {location.state?.justSubmitted && (
         <p className="success" role="status">Saved and signed as record #{original.seq}.</p>
       )}
 
       <div className={`result ${RESULT_STYLE[latest.result] ?? ''}`}>
-        <span className="result-label">{pending ? 'Waiting for analysis' : 'Result'}</span>
+        <span className="result-label">{waiting ? 'Waiting for analysis' : 'Result'}</span>
         <span className="result-value">{latest.result}</span>
         {latest.resultClass && <span className="result-class">{latest.resultClass}</span>}
         {latest.confidence != null && <span className="result-class">confidence {Math.round(latest.confidence * 100)}%</span>}
@@ -100,8 +110,13 @@ export default function RecordView() {
           UNVERIFIED kit profile: its reference colours haven&apos;t been checked against real kits yet.
         </p>
       )}
-      {latest.reasonCode && <p className="notice">{REASONS[latest.reasonCode] ?? latest.reasonCode}</p>}
-      {pending && history.pendingAnalysis && (
+      {latest.reasonCode && !gaveUp && <p className="notice">{REASONS[latest.reasonCode] ?? latest.reasonCode}</p>}
+      {gaveUp && (
+        <p className="notice">
+          Automatic analysis stopped: {gaveUp.completionNote ?? 'no details'}. A supervisor can enter the result as a correction.
+        </p>
+      )}
+      {waiting && history.pendingAnalysis && (
         <p className="muted">
           Tried {history.pendingAnalysis.attempts} time(s). This page checks again every 15 seconds.
         </p>
@@ -116,7 +131,7 @@ export default function RecordView() {
 
       {cv.panels && (
         <table className="card panels">
-          <thead><tr><th>Panel</th><th>Result</th></tr></thead>
+          <thead><tr><th>Panel</th><th>{latest.resultSource === 'MANUAL' ? 'Camera reading (before correction)' : 'Result'}</th></tr></thead>
           <tbody>
             {cv.panels.map((pnl) => <tr key={pnl.drug}><td>{pnl.drug}</td><td>{pnl.result}</td></tr>)}
           </tbody>
@@ -127,6 +142,7 @@ export default function RecordView() {
 
       <dl className="card details">
         <dt>Kit</dt><dd>{profile ? <>{profile.name} <Tags profile={profile} /></> : latest.profileId} (v{latest.profileVersion})</dd>
+        <dt>Tested by</dt><dd>{original.operatorName}</dd>
         <dt>Case</dt><dd>{latest.caseRef}</dd>
         <dt>Sample</dt><dd>{latest.sampleId} ({latest.sampleMatrix})</dd>
         <dt>Kit batch</dt><dd>{latest.kitBatchNo}, expires {latest.kitExpiryDate}</dd>
@@ -143,8 +159,10 @@ export default function RecordView() {
         <dt>Photo SHA-256</dt><dd className="mono">{original.sha256OriginalImage}</dd>
       </dl>
 
+      <Timeline entries={entries} />
+
       <div className="actions">
-        <Link to="/" className="button">Home</Link>
+        <Link to={`/records/${id}/correct`} state={{ from }} className="button">Correct this test</Link>
         <Link to="/tests/new" className="button button-primary">New test</Link>
       </div>
     </main>

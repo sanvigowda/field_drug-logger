@@ -8,6 +8,8 @@ import ComingSoon from './pages/ComingSoon.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import RecordView from './pages/RecordView.jsx'
+import Correct from './history/Correct.jsx'
+import History from './history/History.jsx'
 import NewTest from './newtest/NewTest.jsx'
 
 const SUPERVISORS = ['SUPERVISOR', 'ADMIN']
@@ -24,7 +26,8 @@ export default function App() {
             <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
             <Route path="/tests/new" element={<RequireAuth><NewTest /></RequireAuth>} />
             <Route path="/records/:id" element={<RequireAuth><RecordView /></RequireAuth>} />
-            <Route path="/history" element={<RequireAuth><ComingSoon title="History" piece={3} /></RequireAuth>} />
+            <Route path="/records/:id/correct" element={<RequireAuth><Correct /></RequireAuth>} />
+            <Route path="/history" element={<RequireAuth><History /></RequireAuth>} />
             <Route path="/verify" element={<RequireAuth roles={SUPERVISORS}><ComingSoon title="Verify records" piece={5} /></RequireAuth>} />
             <Route path="/admin/users" element={<RequireAuth roles={ADMINS}><ComingSoon title="Users" piece={5} /></RequireAuth>} />
             <Route path="/admin/profiles" element={<RequireAuth roles={ADMINS}><ComingSoon title="Test kits" piece={5} /></RequireAuth>} />

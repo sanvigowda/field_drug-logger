@@ -221,6 +221,27 @@ public class RecordRepository {
                 .params(params).query(this::map).list();
     }
 
+    /** Who made an entry, and who ran the test it belongs to. */
+    public record People(UUID recordId, String operatorName, String testedByName) {
+    }
+
+    /** Full names for these entries, for display only: names are not part of the signed record. */
+    public List<People> peopleFor(List<UUID> recordIds) {
+        if (recordIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                SELECT r.record_id, u.full_name, tu.full_name
+                  FROM test_records r
+                  JOIN users u ON u.id = r.operator_id
+                  JOIN test_records root ON root.record_id = r.root_record_id
+                  JOIN users tu ON tu.id = root.operator_id
+                 WHERE r.record_id IN (:ids)""")
+                .param("ids", recordIds)
+                .query((rs, i) -> new People(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3)))
+                .list();
+    }
+
     /** Which of these entries have been amended (corrected or analysed) by a later entry. */
     public List<UUID> amendedAmong(List<UUID> recordIds) {
         if (recordIds.isEmpty()) {

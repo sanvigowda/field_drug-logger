@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
 
-export default function BackLink({ to = '/', label = 'Home' }) {
-  return <Link to={to} className="back">‹ {label}</Link>
+export default function BackLink({ to = '/', label = 'Home', state }) {
+  return <Link to={to} state={state} className="back">‹ {label}</Link>
 }
